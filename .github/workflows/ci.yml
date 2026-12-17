@@ -1,32 +1,16 @@
 name: CI
-
-# Use bash by default on all platforms.
 defaults:
   run:
     shell: bash
-
 on:
-  push:
-    paths-ignore:
-      - '.appveyor.yml'
-      - NEWS
-      - 'xapian-maintainer-tools/**'
-  pull_request:
-    branches: main
-    paths-ignore:
-      - '.appveyor.yml'
-      - NEWS
-      - 'xapian-maintainer-tools/**'
-
-  # Allows you to run this workflow manually from the Actions tab
-  workflow_dispatch:
-
+  push: null
+  workflow_dispatch: null
 jobs:
   makedist:
-    name: 'make dist'
-    runs-on: 'ubuntu-24.04'
+    name: make dist
+    runs-on: ubuntu-24.04
     env:
-      LIBEXTRACTOR_PREFIX: '/usr/lib/x86_64-linux-gnu/libextractor'
+      LIBEXTRACTOR_PREFIX: /usr/lib/x86_64-linux-gnu/libextractor
     steps:
     - name: Check out repository code
       uses: actions/checkout@v6
@@ -39,56 +23,40 @@ jobs:
     - name: Cache bootstrap tools
       uses: actions/cache@v5
       with:
-        path: |
-          BUILD
+        path: 'BUILD
+
           INST
+
+          '
         key: ${{ github.job }}-${{ runner.os }}-${{ hashFiles( 'bootstrap', 'patches/**' ) }}
     - name: Install package dependencies
-      run: |
-        sudo apt-get update
-        sudo apt-get install \
-            doxygen \
-            graphviz \
-            help2man \
-            python3-docutils \
-            pngcrush \
-            python3-sphinx \
-            libpcre2-dev \
-            libmagic-dev \
-            lua5.4 \
-            liblua5.4-dev \
-            mono-devel \
-            python3-dev \
-            tcl \
-            tcl-dev \
-            libicu-dev \
-            pkg-config \
-            libpoppler-glib-dev \
-            libglib2.0-dev \
-            libe-book-dev \
-            libetonyek-dev \
-            libgepub-0.7-dev \
-            libgmime-3.0-dev \
-            libarchive-dev \
-            libabw-dev \
-            libcdr-dev \
-            libextractor-dev \
-            libextractor-plugins-all \
-            libmwaw-dev \
-            libreofficekit-dev libreoffice-calc libreoffice-draw libreoffice-impress libreoffice-writer \
-            libspectre-dev \
-            libtesseract-dev \
-            tesseract-ocr-eng
+      run: "sudo apt-get update\nsudo apt-get install \\\n    doxygen \\\n    graphviz \\\n    help2man\
+        \ \\\n    python3-docutils \\\n    pngcrush \\\n    python3-sphinx \\\n    libpcre2-dev \\\n \
+        \   libmagic-dev \\\n    lua5.4 \\\n    liblua5.4-dev \\\n    mono-devel \\\n    python3-dev \\\
+        \n    tcl \\\n    tcl-dev \\\n    libicu-dev \\\n    pkg-config \\\n    libpoppler-glib-dev \\\
+        \n    libglib2.0-dev \\\n    libe-book-dev \\\n    libetonyek-dev \\\n    libgepub-0.7-dev \\\n\
+        \    libgmime-3.0-dev \\\n    libarchive-dev \\\n    libabw-dev \\\n    libcdr-dev \\\n    libextractor-dev\
+        \ \\\n    libextractor-plugins-all \\\n    libmwaw-dev \\\n    libreofficekit-dev libreoffice-calc\
+        \ libreoffice-draw libreoffice-impress libreoffice-writer \\\n    libspectre-dev \\\n    libtesseract-dev\
+        \ \\\n    tesseract-ocr-eng\n"
     - name: bootstrap source tree
-      run: |
-        # If we restored cached bootstrap tools their timestamps will be older
+      run: '# If we restored cached bootstrap tools their timestamps will be older
+
         # than checked out files, but we stored them based on a hash of the
+
         # files in git that determine what gets built so we know they are in
+
         # fact up to date.  Just touch any stamp files that exist.
+
         touch --no-create INST/*.stamp
+
         export PATH=/usr/lib/ccache:$PATH
+
         echo verbose=off > ~/.wgetrc
+
         ./bootstrap xapian-core xapian-omega swig xapian-bindings xapian-letor
+
+        '
     - name: configure
       run: ./configure CC='ccache gcc' CXX='ccache g++'
     - name: make
@@ -96,36 +64,39 @@ jobs:
     - name: Run tests
       run: make -j2 check AUTOMATED_TESTING=1 VERBOSE=1
     - name: Create distribution tarball
-      run: |
-        make dist
+      run: 'make dist
+
+        '
     - uses: actions/upload-artifact@v7
       with:
-        path: |
-          xapian-core/xapian-core-*.tar.xz
+        path: 'xapian-core/xapian-core-*.tar.xz
+
           xapian-omega/xapian-omega-*.tar.xz
+
           xapian-bindings/xapian-bindings-*.tar.xz
+
           xapian-letor/xapian-letor-*.tar.xz
-        # Files are already compressed so don't try to compress again.
+
+          '
         compression-level: 0
         retention-days: 1
         if-no-files-found: error
     - name: Check generated files are in .gitignore
-      # grep '^' passes through all input while giving a non-zero exit status
-      # if that input is empty.
-      run: git status --porcelain|grep '^' && { echo "The generated files listed above are not in .gitignore" ; exit 1; }; true
+      run: git status --porcelain|grep '^' && { echo "The generated files listed above are not in .gitignore"
+        ; exit 1; }; true
     - name: Save log files
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
         name: logs-${{ github.job }}-${{ github.sha }}
         overwrite: true
-        path: |
-          **/*.log
+        path: '**/*.log
 
+          '
   clang-santisers:
-    runs-on: 'ubuntu-26.04'
+    runs-on: ubuntu-26.04
     env:
-      LIBEXTRACTOR_PREFIX: '/usr/lib/x86_64-linux-gnu/libextractor'
+      LIBEXTRACTOR_PREFIX: /usr/lib/x86_64-linux-gnu/libextractor
     needs: makedist
     steps:
     - name: Install CCache
@@ -137,113 +108,149 @@ jobs:
       with:
         name: artifact
     - name: Unpack distribution
-      run: |
-        pushd xapian-core
+      run: 'pushd xapian-core
+
         tar --strip-components=1 -xf xapian-core-*.tar.xz
+
         popd
+
         pushd xapian-omega
+
         tar --strip-components=1 -xf xapian-omega-*.tar.xz
+
         popd
+
         # pushd xapian-bindings
+
         # tar --strip-components=1 -xf xapian-bindings-*.tar.xz
+
         # popd
+
         pushd xapian-letor
+
         tar --strip-components=1 -xf xapian-letor-*.tar.xz
+
         popd
+
+        '
     - name: Install package dependencies
-      run: |
-        sudo apt-get update
-        sudo apt-get install \
-            clang-22 \
-            python3-sphinx \
-            libpcre2-dev \
-            libmagic-dev \
-            lua5.4 \
-            liblua5.4-dev \
-            mono-devel \
-            python3-dev \
-            tcl \
-            tcl-dev \
-            libicu-dev \
-            pkg-config \
-            libpoppler-glib-dev \
-            libglib2.0-dev \
-            libe-book-dev \
-            libetonyek-dev \
-            libgepub-0.7-dev \
-            libgmime-3.0-dev \
-            libarchive-dev \
-            libabw-dev \
-            libcdr-dev \
-            libextractor-dev \
-            libmwaw-dev \
-            libreofficekit-dev libreoffice-calc libreoffice-draw libreoffice-impress libreoffice-writer \
-            libspectre-dev \
-            libtesseract-dev \
-            tesseract-ocr-eng
+      run: "sudo apt-get update\nsudo apt-get install \\\n    clang-22 \\\n    python3-sphinx \\\n   \
+        \ libpcre2-dev \\\n    libmagic-dev \\\n    lua5.4 \\\n    liblua5.4-dev \\\n    mono-devel \\\
+        \n    python3-dev \\\n    tcl \\\n    tcl-dev \\\n    libicu-dev \\\n    pkg-config \\\n    libpoppler-glib-dev\
+        \ \\\n    libglib2.0-dev \\\n    libe-book-dev \\\n    libetonyek-dev \\\n    libgepub-0.7-dev\
+        \ \\\n    libgmime-3.0-dev \\\n    libarchive-dev \\\n    libabw-dev \\\n    libcdr-dev \\\n \
+        \   libextractor-dev \\\n    libmwaw-dev \\\n    libreofficekit-dev libreoffice-calc libreoffice-draw\
+        \ libreoffice-impress libreoffice-writer \\\n    libspectre-dev \\\n    libtesseract-dev \\\n\
+        \    tesseract-ocr-eng\n"
     - name: configure
-      run: |
-        # We use clang here because (at least currently) it supports a few
+      run: '# We use clang here because (at least currently) it supports a few
+
         # extra sanitiser checks compared to GCC.
-        export CC='ccache clang-22'
-        export CXX='ccache clang++-22'
-        # The following enable checks for things which aren't undefined
-        # behaviour, but which we don't expect our code to typically do (and
-        # we've annotated any places which intentionally do these things):
+
+        export CC=''ccache clang-22''
+
+        export CXX=''ccache clang++-22''
+
+        # The following enable checks for things which aren''t undefined
+
+        # behaviour, but which we don''t expect our code to typically do (and
+
+        # we''ve annotated any places which intentionally do these things):
+
         #
+
         # * implicit-conversion Added in clang 8.0.0)
+
         # * integer (Added in clang 8.0.0)
+
         # * nullability
+
         # * unsigned-integer-overflow
+
         # * unsigned-shift-base (Added in clang 12.0)
-        export CXXFLAGS='-fsanitize=address,undefined,float-divide-by-zero,local-bounds,vptr,implicit-conversion,integer,nullability,unsigned-shift-base -fsanitize-address-use-after-scope -fsanitize-recover=all -g -O2 -fno-omit-frame-pointer'
+
+        export CXXFLAGS=''-fsanitize=address,undefined,float-divide-by-zero,local-bounds,vptr,implicit-conversion,integer,nullability,unsigned-shift-base
+        -fsanitize-address-use-after-scope -fsanitize-recover=all -g -O2 -fno-omit-frame-pointer''
+
         pushd xapian-core
+
         ./configure --enable-werror
+
         export XAPIAN_CONFIG=$PWD/xapian-config
+
         popd
+
         pushd xapian-omega
+
         ./configure --enable-werror
+
         popd
+
         # pushd xapian-bindings
+
         ## PHP calls dlopen() with "RTLD_DEEPBIND flag which is incompatible
+
         ## with sanitizer runtime".
+
         ##
+
         ## Other bindings should work, but need to debug why they fail to
+
         ## work properly currently (with Lua, Python and Tcl we fail to find the
+
         ## symbol __ubsan_handle_function_type_mismatch when the module is
+
         ## loaded which seems like a setup problem).
+
         # ./configure --enable-werror --without-lua --without-php --without-python3 --without-tcl
+
         # popd
+
         pushd xapian-letor
+
         ./configure --enable-werror
+
         popd
+
+        '
     - name: make
-      run: |
-        make -j2 -C xapian-core
+      run: 'make -j2 -C xapian-core
+
         make -j2 -C xapian-omega
-        # make -j2 -C xapian-bindings MACOS_SIP_HACK_ENV='env LSAN_OPTIONS=leak_check_at_exit=0 LD_PRELOAD=libasan.so.8:libubsan.so.1'
+
+        # make -j2 -C xapian-bindings MACOS_SIP_HACK_ENV=''env LSAN_OPTIONS=leak_check_at_exit=0 LD_PRELOAD=libasan.so.8:libubsan.so.1''
+
         make -j2 -C xapian-letor
+
+        '
     - name: Run tests
-      run: |
-        export AUTOMATED_TESTING=1
+      run: 'export AUTOMATED_TESTING=1
+
         export VERBOSE=1
+
         make -j2 -C xapian-core check
+
         make -j2 -C xapian-omega check
-        # make -j2 -C xapian-bindings check MACOS_SIP_HACK_ENV='env LSAN_OPTIONS=leak_check_at_exit=0 LD_PRELOAD=libasan.so.8:libubsan.so.1'
+
+        # make -j2 -C xapian-bindings check MACOS_SIP_HACK_ENV=''env LSAN_OPTIONS=leak_check_at_exit=0
+        LD_PRELOAD=libasan.so.8:libubsan.so.1''
+
         make -j2 -C xapian-letor check
+
+        '
     - name: Save log files
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
         name: logs-${{ github.job }}-${{ github.sha }}
         overwrite: true
-        path: |
-          **/*.log
+        path: '**/*.log
 
+          '
   GLIBCXX_DEBUG:
-    runs-on: 'ubuntu-26.04'
+    runs-on: ubuntu-26.04
     env:
-      LIBEXTRACTOR_PREFIX: '/usr/lib/x86_64-linux-gnu/libextractor'
+      LIBEXTRACTOR_PREFIX: /usr/lib/x86_64-linux-gnu/libextractor
     needs: makedist
     steps:
     - name: Install CCache
@@ -255,100 +262,111 @@ jobs:
       with:
         name: artifact
     - name: Unpack distribution
-      run: |
-        pushd xapian-core
+      run: 'pushd xapian-core
+
         tar --strip-components=1 -xf xapian-core-*.tar.xz
+
         popd
+
         pushd xapian-omega
+
         tar --strip-components=1 -xf xapian-omega-*.tar.xz
+
         popd
+
         pushd xapian-bindings
+
         tar --strip-components=1 -xf xapian-bindings-*.tar.xz
+
         popd
+
         pushd xapian-letor
+
         tar --strip-components=1 -xf xapian-letor-*.tar.xz
+
         popd
+
+        '
     - name: Install package dependencies
-      run: |
-        sudo apt-get update
-        # libcrypt-dev needed for crypt.h included by Perl headers.
-        sudo apt-get install \
-            python3-sphinx \
-            libpcre2-dev \
-            libmagic-dev \
-            lua5.5 \
-            liblua5.5-dev \
-            mono-devel \
-            python3-dev \
-            tcl9.0 \
-            tcl9.0-dev \
-            libicu-dev \
-            pkg-config \
-            libcrypt-dev \
-            libpoppler-glib-dev \
-            libglib2.0-dev \
-            libe-book-dev \
-            libetonyek-dev \
-            libgepub-0.7-dev \
-            libgmime-3.0-dev \
-            libarchive-dev \
-            libabw-dev \
-            libcdr-dev \
-            libextractor-dev \
-            libextractor-plugins-all \
-            libmwaw-dev \
-            libreofficekit-dev libreoffice-calc libreoffice-draw libreoffice-impress libreoffice-writer \
-            libspectre-dev
-      # tesseract's C++ API uses std::vector so would need rebuilding with
-      # -D_GLIBCXX_DEBUG too.
-      #      libtesseract-dev \
-      #      tesseract-ocr-eng
+      run: "sudo apt-get update\n# libcrypt-dev needed for crypt.h included by Perl headers.\nsudo apt-get\
+        \ install \\\n    python3-sphinx \\\n    libpcre2-dev \\\n    libmagic-dev \\\n    lua5.5 \\\n\
+        \    liblua5.5-dev \\\n    mono-devel \\\n    python3-dev \\\n    tcl9.0 \\\n    tcl9.0-dev \\\
+        \n    libicu-dev \\\n    pkg-config \\\n    libcrypt-dev \\\n    libpoppler-glib-dev \\\n    libglib2.0-dev\
+        \ \\\n    libe-book-dev \\\n    libetonyek-dev \\\n    libgepub-0.7-dev \\\n    libgmime-3.0-dev\
+        \ \\\n    libarchive-dev \\\n    libabw-dev \\\n    libcdr-dev \\\n    libextractor-dev \\\n \
+        \   libextractor-plugins-all \\\n    libmwaw-dev \\\n    libreofficekit-dev libreoffice-calc libreoffice-draw\
+        \ libreoffice-impress libreoffice-writer \\\n    libspectre-dev\n"
     - name: configure
-      run: |
-        export CC='ccache gcc'
-        export CXX='ccache g++'
-        export CPPFLAGS='-D_GLIBCXX_DEBUG'
+      run: 'export CC=''ccache gcc''
+
+        export CXX=''ccache g++''
+
+        export CPPFLAGS=''-D_GLIBCXX_DEBUG''
+
         pushd xapian-core
+
         ./configure --enable-werror
+
         export XAPIAN_CONFIG=$PWD/xapian-config
+
         popd
+
         pushd xapian-omega
+
         ./configure --enable-werror
+
         popd
+
         pushd xapian-bindings
+
         ./configure --enable-werror
+
         popd
+
         pushd xapian-letor
+
         ./configure --enable-werror
+
         popd
+
+        '
     - name: make
-      run: |
-        make -j2 -C xapian-core
+      run: 'make -j2 -C xapian-core
+
         make -j2 -C xapian-omega
+
         make -j2 -C xapian-bindings
+
         make -j2 -C xapian-letor
+
+        '
     - name: Run tests
-      run: |
-        export AUTOMATED_TESTING=1
+      run: 'export AUTOMATED_TESTING=1
+
         export VERBOSE=1
+
         make -j2 -C xapian-core check
+
         make -j2 -C xapian-omega check
+
         make -j2 -C xapian-bindings check
+
         make -j2 -C xapian-letor check
+
+        '
     - name: Save log files
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
         name: logs-${{ github.job }}-${{ github.sha }}
         overwrite: true
-        path: |
-          **/*.log
+        path: '**/*.log
 
+          '
   FORTIFY_SOURCE_3:
-    # _FORTIFY_SOURCE level 3 requires GCC 12.
-    runs-on: 'ubuntu-24.04'
+    runs-on: ubuntu-24.04
     env:
-      LIBEXTRACTOR_PREFIX: '/usr/lib/x86_64-linux-gnu/libextractor'
+      LIBEXTRACTOR_PREFIX: /usr/lib/x86_64-linux-gnu/libextractor
     needs: makedist
     steps:
     - name: Install CCache
@@ -360,105 +378,131 @@ jobs:
       with:
         name: artifact
     - name: Unpack distribution
-      run: |
-        pushd xapian-core
+      run: 'pushd xapian-core
+
         tar --strip-components=1 -xf xapian-core-*.tar.xz
+
         popd
+
         pushd xapian-omega
+
         tar --strip-components=1 -xf xapian-omega-*.tar.xz
+
         popd
+
         pushd xapian-bindings
+
         tar --strip-components=1 -xf xapian-bindings-*.tar.xz
+
         popd
+
         pushd xapian-letor
+
         tar --strip-components=1 -xf xapian-letor-*.tar.xz
+
         popd
+
+        '
     - name: Install package dependencies
-      run: |
-        sudo apt-get update
-        sudo apt-get install \
-            python3-sphinx \
-            libpcre2-dev \
-            libmagic-dev \
-            lua5.4 \
-            liblua5.4-dev \
-            mono-devel \
-            python3-dev \
-            tcl \
-            tcl-dev \
-            libicu-dev \
-            pkg-config \
-            libpoppler-glib-dev \
-            libglib2.0-dev \
-            libe-book-dev \
-            libetonyek-dev \
-            libgepub-0.7-dev \
-            libgmime-3.0-dev \
-            libarchive-dev \
-            libabw-dev \
-            libcdr-dev \
-            libextractor-dev \
-            libextractor-plugins-all \
-            libmwaw-dev \
-            libreofficekit-dev libreoffice-calc libreoffice-draw libreoffice-impress libreoffice-writer \
-            libspectre-dev \
-            libtesseract-dev \
-            tesseract-ocr-eng
+      run: "sudo apt-get update\nsudo apt-get install \\\n    python3-sphinx \\\n    libpcre2-dev \\\n\
+        \    libmagic-dev \\\n    lua5.4 \\\n    liblua5.4-dev \\\n    mono-devel \\\n    python3-dev\
+        \ \\\n    tcl \\\n    tcl-dev \\\n    libicu-dev \\\n    pkg-config \\\n    libpoppler-glib-dev\
+        \ \\\n    libglib2.0-dev \\\n    libe-book-dev \\\n    libetonyek-dev \\\n    libgepub-0.7-dev\
+        \ \\\n    libgmime-3.0-dev \\\n    libarchive-dev \\\n    libabw-dev \\\n    libcdr-dev \\\n \
+        \   libextractor-dev \\\n    libextractor-plugins-all \\\n    libmwaw-dev \\\n    libreofficekit-dev\
+        \ libreoffice-calc libreoffice-draw libreoffice-impress libreoffice-writer \\\n    libspectre-dev\
+        \ \\\n    libtesseract-dev \\\n    tesseract-ocr-eng\n"
     - name: configure
-      run: |
-        export CC='ccache gcc'
-        export CXX='ccache g++'
+      run: 'export CC=''ccache gcc''
+
+        export CXX=''ccache g++''
+
         # Make this build use builddir != srcdir as we aim to support that and
+
         # so want to catch regressions in support.  This build seems a good
-        # choice for that as it's as full a build as any.
+
+        # choice for that as it''s as full a build as any.
+
         mkdir -p _build/xapian-core _build/xapian-omega _build/xapian-bindings _build/xapian-letor
+
         cd _build
-        # Ubuntu's GCC packages define _FORTIFY_SOURCE=2 by default, so we need
+
+        # Ubuntu''s GCC packages define _FORTIFY_SOURCE=2 by default, so we need
+
         # to undefine it before we define it to avoid a warning (which becomes
+
         # an error with -Werror).
-        export CPPFLAGS='-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3'
+
+        export CPPFLAGS=''-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3''
+
         pushd xapian-core
+
         ../../xapian-core/configure --enable-werror
+
         export XAPIAN_CONFIG=$PWD/xapian-config
+
         popd
+
         pushd xapian-omega
+
         ../../xapian-omega/configure --enable-werror
+
         popd
+
         pushd xapian-bindings
+
         ../../xapian-bindings/configure --enable-werror
+
         popd
+
         pushd xapian-letor
+
         ../../xapian-letor/configure --enable-werror
+
         popd
+
+        '
     - name: make
-      run: |
-        cd _build
+      run: 'cd _build
+
         make -j2 -C xapian-core
+
         make -j2 -C xapian-omega
+
         make -j2 -C xapian-bindings
+
         make -j2 -C xapian-letor
+
+        '
     - name: Run tests
-      run: |
-        export AUTOMATED_TESTING=1
+      run: 'export AUTOMATED_TESTING=1
+
         export VERBOSE=1
+
         cd _build
+
         make -j2 -C xapian-core check
+
         make -j2 -C xapian-omega check
+
         make -j2 -C xapian-bindings check
+
         make -j2 -C xapian-letor check
+
+        '
     - name: Save log files
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
         name: logs-${{ github.job }}-${{ github.sha }}
         overwrite: true
-        path: |
-          **/*.log
+        path: '**/*.log
 
+          '
   valgrind:
-    runs-on: 'ubuntu-24.04'
+    runs-on: ubuntu-24.04
     env:
-      LIBEXTRACTOR_PREFIX: '/usr/lib/x86_64-linux-gnu/libextractor'
+      LIBEXTRACTOR_PREFIX: /usr/lib/x86_64-linux-gnu/libextractor
     needs: makedist
     steps:
     - name: Install CCache
@@ -470,95 +514,109 @@ jobs:
       with:
         name: artifact
     - name: Unpack distribution
-      run: |
-        pushd xapian-core
+      run: 'pushd xapian-core
+
         tar --strip-components=1 -xf xapian-core-*.tar.xz
+
         popd
+
         pushd xapian-omega
+
         tar --strip-components=1 -xf xapian-omega-*.tar.xz
+
         popd
+
         pushd xapian-bindings
+
         tar --strip-components=1 -xf xapian-bindings-*.tar.xz
+
         popd
+
         pushd xapian-letor
+
         tar --strip-components=1 -xf xapian-letor-*.tar.xz
+
         popd
+
+        '
     - name: Install package dependencies
-      run: |
-        sudo apt-get update
-        sudo apt-get install \
-            python3-sphinx \
-            libpcre2-dev \
-            libmagic-dev \
-            lua5.4 \
-            liblua5.4-dev \
-            mono-devel \
-            python3-dev \
-            tcl \
-            tcl-dev \
-            libicu-dev \
-            pkg-config \
-            libpoppler-glib-dev \
-            libglib2.0-dev \
-            libe-book-dev \
-            libetonyek-dev \
-            libgepub-0.7-dev \
-            libgmime-3.0-dev \
-            libarchive-dev \
-            libabw-dev \
-            libcdr-dev \
-            libextractor-dev \
-            libextractor-plugins-all \
-            libmwaw-dev \
-            libreofficekit-dev libreoffice-calc libreoffice-draw libreoffice-impress libreoffice-writer \
-            libspectre-dev \
-            libtesseract-dev \
-            tesseract-ocr-eng \
-            valgrind
+      run: "sudo apt-get update\nsudo apt-get install \\\n    python3-sphinx \\\n    libpcre2-dev \\\n\
+        \    libmagic-dev \\\n    lua5.4 \\\n    liblua5.4-dev \\\n    mono-devel \\\n    python3-dev\
+        \ \\\n    tcl \\\n    tcl-dev \\\n    libicu-dev \\\n    pkg-config \\\n    libpoppler-glib-dev\
+        \ \\\n    libglib2.0-dev \\\n    libe-book-dev \\\n    libetonyek-dev \\\n    libgepub-0.7-dev\
+        \ \\\n    libgmime-3.0-dev \\\n    libarchive-dev \\\n    libabw-dev \\\n    libcdr-dev \\\n \
+        \   libextractor-dev \\\n    libextractor-plugins-all \\\n    libmwaw-dev \\\n    libreofficekit-dev\
+        \ libreoffice-calc libreoffice-draw libreoffice-impress libreoffice-writer \\\n    libspectre-dev\
+        \ \\\n    libtesseract-dev \\\n    tesseract-ocr-eng \\\n    valgrind\n"
     - name: configure
-      run: |
-        export CC='ccache gcc'
-        export CXX='ccache g++'
+      run: 'export CC=''ccache gcc''
+
+        export CXX=''ccache g++''
+
         pushd xapian-core
+
         ./configure --enable-werror
+
         export XAPIAN_CONFIG=$PWD/xapian-config
+
         popd
+
         pushd xapian-omega
+
         ./configure --enable-werror
+
         popd
+
         pushd xapian-bindings
+
         ./configure --enable-werror
+
         popd
+
         pushd xapian-letor
+
         ./configure --enable-werror
+
         popd
+
+        '
     - name: make
-      run: |
-        make -j2 -C xapian-core
+      run: 'make -j2 -C xapian-core
+
         make -j2 -C xapian-omega
+
         make -j2 -C xapian-bindings
+
         make -j2 -C xapian-letor
+
+        '
     - name: Run tests
-      run: |
-        export AUTOMATED_TESTING=1
+      run: 'export AUTOMATED_TESTING=1
+
         export VERBOSE=1
+
         make -j2 -C xapian-core check
+
         make -j2 -C xapian-omega check
+
         make -j2 -C xapian-bindings check
+
         make -j2 -C xapian-letor check
+
+        '
     - name: Save log files
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
         name: logs-${{ github.job }}-${{ github.sha }}
         overwrite: true
-        path: |
-          **/*.log
+        path: '**/*.log
 
+          '
   assertions:
-    runs-on: 'ubuntu-24.04'
+    runs-on: ubuntu-24.04
     env:
-      LIBEXTRACTOR_PREFIX: '/usr/lib/x86_64-linux-gnu/libextractor'
+      LIBEXTRACTOR_PREFIX: /usr/lib/x86_64-linux-gnu/libextractor
     needs: makedist
     steps:
     - name: Install CCache
@@ -570,94 +628,109 @@ jobs:
       with:
         name: artifact
     - name: Unpack distribution
-      run: |
-        pushd xapian-core
+      run: 'pushd xapian-core
+
         tar --strip-components=1 -xf xapian-core-*.tar.xz
+
         popd
+
         pushd xapian-omega
+
         tar --strip-components=1 -xf xapian-omega-*.tar.xz
+
         popd
+
         pushd xapian-bindings
+
         tar --strip-components=1 -xf xapian-bindings-*.tar.xz
+
         popd
+
         pushd xapian-letor
+
         tar --strip-components=1 -xf xapian-letor-*.tar.xz
+
         popd
+
+        '
     - name: Install package dependencies
-      run: |
-        sudo apt-get update
-        sudo apt-get install \
-            python3-sphinx \
-            libpcre2-dev \
-            libmagic-dev \
-            lua5.4 \
-            liblua5.4-dev \
-            mono-devel \
-            python3-dev \
-            tcl \
-            tcl-dev \
-            libicu-dev \
-            pkg-config \
-            libpoppler-glib-dev \
-            libglib2.0-dev \
-            libe-book-dev \
-            libetonyek-dev \
-            libgepub-0.7-dev \
-            libgmime-3.0-dev \
-            libarchive-dev \
-            libabw-dev \
-            libcdr-dev \
-            libextractor-dev \
-            libextractor-plugins-all \
-            libmwaw-dev \
-            libreofficekit-dev libreoffice-calc libreoffice-draw libreoffice-impress libreoffice-writer \
-            libspectre-dev \
-            libtesseract-dev \
-            tesseract-ocr-eng
+      run: "sudo apt-get update\nsudo apt-get install \\\n    python3-sphinx \\\n    libpcre2-dev \\\n\
+        \    libmagic-dev \\\n    lua5.4 \\\n    liblua5.4-dev \\\n    mono-devel \\\n    python3-dev\
+        \ \\\n    tcl \\\n    tcl-dev \\\n    libicu-dev \\\n    pkg-config \\\n    libpoppler-glib-dev\
+        \ \\\n    libglib2.0-dev \\\n    libe-book-dev \\\n    libetonyek-dev \\\n    libgepub-0.7-dev\
+        \ \\\n    libgmime-3.0-dev \\\n    libarchive-dev \\\n    libabw-dev \\\n    libcdr-dev \\\n \
+        \   libextractor-dev \\\n    libextractor-plugins-all \\\n    libmwaw-dev \\\n    libreofficekit-dev\
+        \ libreoffice-calc libreoffice-draw libreoffice-impress libreoffice-writer \\\n    libspectre-dev\
+        \ \\\n    libtesseract-dev \\\n    tesseract-ocr-eng\n"
     - name: configure
-      run: |
-        export CC='ccache gcc'
-        export CXX='ccache g++'
+      run: 'export CC=''ccache gcc''
+
+        export CXX=''ccache g++''
+
         pushd xapian-core
+
         ./configure --enable-werror --enable-assertions
+
         export XAPIAN_CONFIG=$PWD/xapian-config
+
         popd
+
         pushd xapian-omega
+
         ./configure --enable-werror
+
         popd
+
         pushd xapian-bindings
+
         ./configure --enable-werror
+
         popd
+
         pushd xapian-letor
+
         ./configure --enable-werror
+
         popd
+
+        '
     - name: make
-      run: |
-        make -j2 -C xapian-core
+      run: 'make -j2 -C xapian-core
+
         make -j2 -C xapian-omega
+
         make -j2 -C xapian-bindings
+
         make -j2 -C xapian-letor
+
+        '
     - name: Run tests
-      run: |
-        export AUTOMATED_TESTING=1
+      run: 'export AUTOMATED_TESTING=1
+
         export VERBOSE=1
+
         make -j2 -C xapian-core check
+
         make -j2 -C xapian-omega check
+
         make -j2 -C xapian-bindings check
+
         make -j2 -C xapian-letor check
+
+        '
     - name: Save log files
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
         name: logs-${{ github.job }}-${{ github.sha }}
         overwrite: true
-        path: |
-          **/*.log
+        path: '**/*.log
 
+          '
   assertions-partial:
-    runs-on: 'ubuntu-22.04'
+    runs-on: ubuntu-22.04
     env:
-      LIBEXTRACTOR_PREFIX: '/usr/lib/x86_64-linux-gnu/libextractor'
+      LIBEXTRACTOR_PREFIX: /usr/lib/x86_64-linux-gnu/libextractor
     needs: makedist
     steps:
     - name: Install CCache
@@ -669,49 +742,61 @@ jobs:
       with:
         name: artifact
     - name: Unpack distribution
-      run: |
-        pushd xapian-core
+      run: 'pushd xapian-core
+
         tar --strip-components=1 -xf xapian-core-*.tar.xz
+
         popd
+
         # Only build xapian-core as the `assertions` job enables all the same
-        # assertions and more - this job's purpose is mainly to catch
+
+        # assertions and more - this job''s purpose is mainly to catch
+
         # compilation problems with `--enable-assertions=partial`.
+
+        '
     - name: Install package dependencies
-      run: |
-        sudo apt-get update
-        sudo apt-get install \
-            python3-sphinx \
-            libicu-dev \
-            pkg-config
+      run: "sudo apt-get update\nsudo apt-get install \\\n    python3-sphinx \\\n    libicu-dev \\\n \
+        \   pkg-config\n"
     - name: configure
-      run: |
-        export CC='ccache gcc'
-        export CXX='ccache g++'
+      run: 'export CC=''ccache gcc''
+
+        export CXX=''ccache g++''
+
         pushd xapian-core
+
         ./configure --enable-werror --enable-assertions=partial
+
         export XAPIAN_CONFIG=$PWD/xapian-config
+
         popd
+
+        '
     - name: make
-      run: |
-        make -j2 -C xapian-core
+      run: 'make -j2 -C xapian-core
+
+        '
     - name: Run tests
-      run: |
-        export AUTOMATED_TESTING=1
+      run: 'export AUTOMATED_TESTING=1
+
         export VERBOSE=1
+
         make -j2 -C xapian-core check
+
+        '
     - name: Save log files
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
         name: logs-${{ github.job }}-${{ github.sha }}
         overwrite: true
-        path: |
-          **/*.log
+        path: '**/*.log
 
+          '
   debug-log:
-    runs-on: 'ubuntu-24.04'
+    runs-on: ubuntu-24.04
     env:
-      LIBEXTRACTOR_PREFIX: '/usr/lib/x86_64-linux-gnu/libextractor'
+      LIBEXTRACTOR_PREFIX: /usr/lib/x86_64-linux-gnu/libextractor
     needs: makedist
     steps:
     - name: Install CCache
@@ -723,94 +808,109 @@ jobs:
       with:
         name: artifact
     - name: Unpack distribution
-      run: |
-        pushd xapian-core
+      run: 'pushd xapian-core
+
         tar --strip-components=1 -xf xapian-core-*.tar.xz
+
         popd
+
         pushd xapian-omega
+
         tar --strip-components=1 -xf xapian-omega-*.tar.xz
+
         popd
+
         pushd xapian-bindings
+
         tar --strip-components=1 -xf xapian-bindings-*.tar.xz
+
         popd
+
         pushd xapian-letor
+
         tar --strip-components=1 -xf xapian-letor-*.tar.xz
+
         popd
+
+        '
     - name: Install package dependencies
-      run: |
-        sudo apt-get update
-        sudo apt-get install \
-            python3-sphinx \
-            libpcre2-dev \
-            libmagic-dev \
-            lua5.4 \
-            liblua5.4-dev \
-            mono-devel \
-            python3-dev \
-            tcl \
-            tcl-dev \
-            libicu-dev \
-            pkg-config \
-            libpoppler-glib-dev \
-            libglib2.0-dev \
-            libe-book-dev \
-            libetonyek-dev \
-            libgepub-0.7-dev \
-            libgmime-3.0-dev \
-            libarchive-dev \
-            libabw-dev \
-            libcdr-dev \
-            libextractor-dev \
-            libextractor-plugins-all \
-            libmwaw-dev \
-            libreofficekit-dev libreoffice-calc libreoffice-draw libreoffice-impress libreoffice-writer \
-            libspectre-dev \
-            libtesseract-dev \
-            tesseract-ocr-eng
+      run: "sudo apt-get update\nsudo apt-get install \\\n    python3-sphinx \\\n    libpcre2-dev \\\n\
+        \    libmagic-dev \\\n    lua5.4 \\\n    liblua5.4-dev \\\n    mono-devel \\\n    python3-dev\
+        \ \\\n    tcl \\\n    tcl-dev \\\n    libicu-dev \\\n    pkg-config \\\n    libpoppler-glib-dev\
+        \ \\\n    libglib2.0-dev \\\n    libe-book-dev \\\n    libetonyek-dev \\\n    libgepub-0.7-dev\
+        \ \\\n    libgmime-3.0-dev \\\n    libarchive-dev \\\n    libabw-dev \\\n    libcdr-dev \\\n \
+        \   libextractor-dev \\\n    libextractor-plugins-all \\\n    libmwaw-dev \\\n    libreofficekit-dev\
+        \ libreoffice-calc libreoffice-draw libreoffice-impress libreoffice-writer \\\n    libspectre-dev\
+        \ \\\n    libtesseract-dev \\\n    tesseract-ocr-eng\n"
     - name: configure
-      run: |
-        export CC='ccache gcc'
-        export CXX='ccache g++'
+      run: 'export CC=''ccache gcc''
+
+        export CXX=''ccache g++''
+
         pushd xapian-core
+
         ./configure --enable-werror --enable-log
+
         export XAPIAN_CONFIG=$PWD/xapian-config
+
         popd
+
         pushd xapian-omega
+
         ./configure --enable-werror
+
         popd
+
         pushd xapian-bindings
+
         ./configure --enable-werror
+
         popd
+
         pushd xapian-letor
+
         ./configure --enable-werror
+
         popd
+
+        '
     - name: make
-      run: |
-        make -j2 -C xapian-core
+      run: 'make -j2 -C xapian-core
+
         make -j2 -C xapian-omega
+
         make -j2 -C xapian-bindings
+
         make -j2 -C xapian-letor
+
+        '
     - name: Run tests
-      run: |
-        export AUTOMATED_TESTING=1
+      run: 'export AUTOMATED_TESTING=1
+
         export VERBOSE=1
+
         make -j2 -C xapian-core check
+
         make -j2 -C xapian-omega check
+
         make -j2 -C xapian-bindings check
+
         make -j2 -C xapian-letor check
+
+        '
     - name: Save log files
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
         name: logs-${{ github.job }}-${{ github.sha }}
         overwrite: true
-        path: |
-          **/*.log
+        path: '**/*.log
 
+          '
   clang:
-    runs-on: 'ubuntu-22.04'
+    runs-on: ubuntu-22.04
     env:
-      LIBEXTRACTOR_PREFIX: '/usr/lib/x86_64-linux-gnu/libextractor'
+      LIBEXTRACTOR_PREFIX: /usr/lib/x86_64-linux-gnu/libextractor
     needs: makedist
     steps:
     - name: Install CCache
@@ -822,96 +922,110 @@ jobs:
       with:
         name: artifact
     - name: Unpack distribution
-      run: |
-        pushd xapian-core
+      run: 'pushd xapian-core
+
         tar --strip-components=1 -xf xapian-core-*.tar.xz
+
         popd
+
         pushd xapian-omega
+
         tar --strip-components=1 -xf xapian-omega-*.tar.xz
+
         popd
+
         pushd xapian-bindings
+
         tar --strip-components=1 -xf xapian-bindings-*.tar.xz
+
         popd
+
         pushd xapian-letor
+
         tar --strip-components=1 -xf xapian-letor-*.tar.xz
+
         popd
+
+        '
     - name: Install package dependencies
-      run: |
-        sudo apt-get update
-        sudo apt-get install \
-            clang \
-            libc++-dev
-        sudo apt-get install \
-            python3-sphinx \
-            libpcre2-dev \
-            libmagic-dev \
-            lua5.4 \
-            liblua5.4-dev \
-            python3-dev \
-            tcl \
-            tcl-dev \
-            libicu-dev \
-            pkg-config \
-            libpoppler-glib-dev \
-            libglib2.0-dev \
-            libe-book-dev \
-            libetonyek-dev \
-            libgepub-0.6-dev \
-            libgmime-3.0-dev \
-            libarchive-dev \
-            libabw-dev \
-            libcdr-dev \
-            libextractor-dev \
-            libmwaw-dev \
-            libtesseract-dev \
-            tesseract-ocr-eng
-            # libreoffice support doesn't work when compiled with clang on Linux
+      run: "sudo apt-get update\nsudo apt-get install \\\n    clang \\\n    libc++-dev\nsudo apt-get install\
+        \ \\\n    python3-sphinx \\\n    libpcre2-dev \\\n    libmagic-dev \\\n    lua5.4 \\\n    liblua5.4-dev\
+        \ \\\n    python3-dev \\\n    tcl \\\n    tcl-dev \\\n    libicu-dev \\\n    pkg-config \\\n \
+        \   libpoppler-glib-dev \\\n    libglib2.0-dev \\\n    libe-book-dev \\\n    libetonyek-dev \\\
+        \n    libgepub-0.6-dev \\\n    libgmime-3.0-dev \\\n    libarchive-dev \\\n    libabw-dev \\\n\
+        \    libcdr-dev \\\n    libextractor-dev \\\n    libmwaw-dev \\\n    libtesseract-dev \\\n   \
+        \ tesseract-ocr-eng\n    # libreoffice support doesn't work when compiled with clang on Linux\n"
     - name: configure
-      run: |
-        export CC='ccache clang'
+      run: 'export CC=''ccache clang''
+
         # Build with the llvm c++ library to catch more portability issues.
-        export CXX='ccache clang++ -stdlib=libc++'
+
+        export CXX=''ccache clang++ -stdlib=libc++''
+
         pushd xapian-core
+
         ./configure --enable-werror
+
         export XAPIAN_CONFIG=$PWD/xapian-config
+
         popd
+
         pushd xapian-omega
+
         ./configure --enable-werror
+
         popd
+
         pushd xapian-bindings
+
         ./configure --enable-werror --with-python3 --with-tcl
+
         popd
+
         pushd xapian-letor
+
         ./configure --enable-werror
+
         popd
+
+        '
     - name: make
-      run: |
-        make -j2 -C xapian-core
+      run: 'make -j2 -C xapian-core
+
         make -j2 -C xapian-omega
+
         make -j2 -C xapian-bindings
+
         make -j2 -C xapian-letor
+
+        '
     - name: Run tests
-      run: |
-        export AUTOMATED_TESTING=1
+      run: 'export AUTOMATED_TESTING=1
+
         export VERBOSE=1
+
         make -j2 -C xapian-core check
+
         make -j2 -C xapian-omega check
+
         make -j2 -C xapian-bindings check
+
         make -j2 -C xapian-letor check
+
+        '
     - name: Save log files
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
         name: logs-${{ github.job }}-${{ github.sha }}
         overwrite: true
-        path: |
-          **/*.log
+        path: '**/*.log
 
-  # Test with the oldest clang version we easily can.
+          '
   clang11:
-    runs-on: 'ubuntu-22.04'
+    runs-on: ubuntu-22.04
     env:
-      LIBEXTRACTOR_PREFIX: '/usr/lib/x86_64-linux-gnu/libextractor'
+      LIBEXTRACTOR_PREFIX: /usr/lib/x86_64-linux-gnu/libextractor
     needs: makedist
     steps:
     - name: Install CCache
@@ -923,93 +1037,109 @@ jobs:
       with:
         name: artifact
     - name: Unpack distribution
-      run: |
-        pushd xapian-core
+      run: 'pushd xapian-core
+
         tar --strip-components=1 -xf xapian-core-*.tar.xz
+
         popd
+
         pushd xapian-omega
+
         tar --strip-components=1 -xf xapian-omega-*.tar.xz
+
         popd
+
         pushd xapian-bindings
+
         tar --strip-components=1 -xf xapian-bindings-*.tar.xz
+
         popd
+
         pushd xapian-letor
+
         tar --strip-components=1 -xf xapian-letor-*.tar.xz
+
         popd
+
+        '
     - name: Install package dependencies
-      run: |
-        sudo apt-get update
-        sudo apt-get install \
-            clang-11
-        sudo apt-get install \
-            python3-sphinx \
-            libpcre2-dev \
-            libmagic-dev \
-            python3-dev \
-            tcl \
-            tcl-dev \
-            pkg-config \
-            libpoppler-glib-dev \
-            libglib2.0-dev \
-            libe-book-dev \
-            libetonyek-dev \
-            libgepub-0.6-dev \
-            libgmime-3.0-dev \
-            libarchive-dev \
-            libabw-dev \
-            libcdr-dev \
-            libextractor-dev \
-            libmwaw-dev \
-            libtesseract-dev \
-            tesseract-ocr-eng
-            # libreoffice support doesn't work when compiled with clang on Linux
+      run: "sudo apt-get update\nsudo apt-get install \\\n    clang-11\nsudo apt-get install \\\n    python3-sphinx\
+        \ \\\n    libpcre2-dev \\\n    libmagic-dev \\\n    python3-dev \\\n    tcl \\\n    tcl-dev \\\
+        \n    pkg-config \\\n    libpoppler-glib-dev \\\n    libglib2.0-dev \\\n    libe-book-dev \\\n\
+        \    libetonyek-dev \\\n    libgepub-0.6-dev \\\n    libgmime-3.0-dev \\\n    libarchive-dev \\\
+        \n    libabw-dev \\\n    libcdr-dev \\\n    libextractor-dev \\\n    libmwaw-dev \\\n    libtesseract-dev\
+        \ \\\n    tesseract-ocr-eng\n    # libreoffice support doesn't work when compiled with clang on\
+        \ Linux\n"
     - name: configure
-      run: |
-        export CC='ccache clang-11'
-        export CXX='ccache clang++-11'
+      run: 'export CC=''ccache clang-11''
+
+        export CXX=''ccache clang++-11''
+
         pushd xapian-core
+
         ./configure --enable-werror
+
         export XAPIAN_CONFIG=$PWD/xapian-config
+
         popd
+
         pushd xapian-omega
+
         ./configure --enable-werror
+
         popd
+
         pushd xapian-bindings
+
         ./configure --enable-werror --with-python3 --with-tcl
+
         popd
+
         pushd xapian-letor
+
         ./configure --enable-werror
+
         popd
+
+        '
     - name: make
-      run: |
-        make -j2 -C xapian-core
+      run: 'make -j2 -C xapian-core
+
         make -j2 -C xapian-omega
+
         make -j2 -C xapian-bindings
+
         make -j2 -C xapian-letor
+
+        '
     - name: Run tests
-      run: |
-        export AUTOMATED_TESTING=1
+      run: 'export AUTOMATED_TESTING=1
+
         export VERBOSE=1
+
         make -j2 -C xapian-core check
+
         make -j2 -C xapian-omega check
+
         make -j2 -C xapian-bindings check
+
         make -j2 -C xapian-letor check
+
+        '
     - name: Save log files
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
         name: logs-${{ github.job }}-${{ github.sha }}
         overwrite: true
-        path: |
-          **/*.log
+        path: '**/*.log
 
-  # GCC 7 is the oldest GCC we currently aim to support.
-  # Ubuntu 22.04 has GCC 9.3.0.
+          '
   GCC7:
-    name: 'GCC 9'
-    runs-on: 'ubuntu-22.04'
+    name: GCC 9
+    runs-on: ubuntu-22.04
     env:
-      LIBEXTRACTOR_PREFIX: '/usr/lib/x86_64-linux-gnu/libextractor'
+      LIBEXTRACTOR_PREFIX: /usr/lib/x86_64-linux-gnu/libextractor
     needs: makedist
     steps:
     - name: Install CCache
@@ -1021,93 +1151,107 @@ jobs:
       with:
         name: artifact
     - name: Unpack distribution
-      run: |
-        pushd xapian-core
+      run: 'pushd xapian-core
+
         tar --strip-components=1 -xf xapian-core-*.tar.xz
+
         popd
+
         pushd xapian-omega
+
         tar --strip-components=1 -xf xapian-omega-*.tar.xz
+
         popd
+
         pushd xapian-bindings
+
         tar --strip-components=1 -xf xapian-bindings-*.tar.xz
+
         popd
+
         pushd xapian-letor
+
         tar --strip-components=1 -xf xapian-letor-*.tar.xz
+
         popd
+
+        '
     - name: Install package dependencies
-      run: |
-        sudo apt-get update
-        sudo apt-get install \
-            gcc-9 \
-            g++-9
-        # Include uuid-dev for this build so we test that configuration somewhere.
-        sudo apt-get install \
-            python3-sphinx \
-            uuid-dev \
-            libpcre2-dev \
-            libmagic-dev \
-            lua5.4 \
-            liblua5.4-dev \
-            mono-devel \
-            python3-dev \
-            tcl \
-            tcl-dev \
-            libpoppler-glib-dev \
-            libglib2.0-dev \
-            libe-book-dev \
-            libetonyek-dev \
-            libgepub-0.6-dev \
-            libgmime-3.0-dev \
-            libarchive-dev \
-            libabw-dev \
-            libcdr-dev \
-            libextractor-dev \
-            libmwaw-dev \
-            libreofficekit-dev libreoffice-calc libreoffice-draw libreoffice-impress libreoffice-writer \
-            libtesseract-dev \
-            tesseract-ocr-eng
+      run: "sudo apt-get update\nsudo apt-get install \\\n    gcc-9 \\\n    g++-9\n# Include uuid-dev\
+        \ for this build so we test that configuration somewhere.\nsudo apt-get install \\\n    python3-sphinx\
+        \ \\\n    uuid-dev \\\n    libpcre2-dev \\\n    libmagic-dev \\\n    lua5.4 \\\n    liblua5.4-dev\
+        \ \\\n    mono-devel \\\n    python3-dev \\\n    tcl \\\n    tcl-dev \\\n    libpoppler-glib-dev\
+        \ \\\n    libglib2.0-dev \\\n    libe-book-dev \\\n    libetonyek-dev \\\n    libgepub-0.6-dev\
+        \ \\\n    libgmime-3.0-dev \\\n    libarchive-dev \\\n    libabw-dev \\\n    libcdr-dev \\\n \
+        \   libextractor-dev \\\n    libmwaw-dev \\\n    libreofficekit-dev libreoffice-calc libreoffice-draw\
+        \ libreoffice-impress libreoffice-writer \\\n    libtesseract-dev \\\n    tesseract-ocr-eng\n"
     - name: configure
-      run: |
-        export CC='ccache gcc-9'
-        export CXX='ccache g++-9'
+      run: 'export CC=''ccache gcc-9''
+
+        export CXX=''ccache g++-9''
+
         pushd xapian-core
+
         ./configure --enable-werror
+
         export XAPIAN_CONFIG=$PWD/xapian-config
+
         popd
+
         pushd xapian-omega
+
         ./configure --enable-werror
+
         popd
+
         pushd xapian-bindings
+
         ./configure --enable-werror
+
         popd
+
         pushd xapian-letor
+
         ./configure --enable-werror
+
         popd
+
+        '
     - name: make
-      run: |
-        make -j2 -C xapian-core
+      run: 'make -j2 -C xapian-core
+
         make -j2 -C xapian-omega
+
         make -j2 -C xapian-bindings
+
         make -j2 -C xapian-letor
+
+        '
     - name: Run tests
-      run: |
-        export AUTOMATED_TESTING=1
+      run: 'export AUTOMATED_TESTING=1
+
         export VERBOSE=1
+
         make -j2 -C xapian-core check
+
         make -j2 -C xapian-omega check
+
         make -j2 -C xapian-bindings check
+
         make -j2 -C xapian-letor check
+
+        '
     - name: Save log files
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
         name: logs-${{ github.job }}-${{ github.sha }}
         overwrite: true
-        path: |
-          **/*.log
+        path: '**/*.log
 
+          '
   Emscripten:
-    runs-on: 'ubuntu-24.04'
+    runs-on: ubuntu-24.04
     needs: makedist
     env:
       EM_COMPILER_WRAPPER: ccache
@@ -1121,83 +1265,70 @@ jobs:
       with:
         name: artifact
     - name: Unpack distribution
-      run: |
-        pushd xapian-core
+      run: 'pushd xapian-core
+
         tar --strip-components=1 -xf xapian-core-*.tar.xz
+
         popd
+
+        '
     - name: Setup emsdk
       uses: mymindstorm/setup-emsdk@v16
       with:
-        # This is the name of the cache folder.
-        # The cache folder will be placed in the build directory,
-        #  so make sure it doesn't conflict with anything!
-        actions-cache-folder: 'emsdk-cache'
+        actions-cache-folder: emsdk-cache
     - name: Use Node.js
       uses: actions/setup-node@v7
     - name: configure
-      run: |
-        cd xapian-core
-        export CPPFLAGS='-DFLINTLOCK_USE_FLOCK'
-        export CXXFLAGS='-Oz -s USE_ZLIB=1 -fno-rtti'
+      run: 'cd xapian-core
+
+        export CPPFLAGS=''-DFLINTLOCK_USE_FLOCK''
+
+        export CXXFLAGS=''-Oz -s USE_ZLIB=1 -fno-rtti''
+
         emconfigure ./configure --enable-werror --disable-shared
+
+        '
     - name: make
-      run: |
-        cd xapian-core
+      run: 'cd xapian-core
+
         emmake make
+
+        '
     - name: Run tests
-      run: |
-        cd xapian-core
+      run: 'cd xapian-core
+
         em++ -Oz -s USE_ZLIB=1 -s WASM=1 -Iinclude emscripten/xapianjstest.cc .libs/libxapian.a -o emscripten/xapianjstest.js
+
         cd emscripten
+
         node xapianjstest.js
+
+        '
     - name: Save log files
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
         name: logs-${{ github.job }}-${{ github.sha }}
         overwrite: true
-        path: |
-          **/*.log
+        path: '**/*.log
 
+          '
   debian-stable:
-    runs-on: 'ubuntu-26.04'
+    runs-on: ubuntu-26.04
     container: debian:stable
     env:
-      LIBEXTRACTOR_PREFIX: '/usr/lib/x86_64-linux-gnu/libextractor'
+      LIBEXTRACTOR_PREFIX: /usr/lib/x86_64-linux-gnu/libextractor
     needs: makedist
     steps:
     - name: Install package dependencies
-      run: |
-        apt-get update
-        apt-get install -y \
-            xz-utils \
-            python3-sphinx \
-            libpcre2-dev \
-            libmagic-dev \
-            lua5.4 \
-            liblua5.4-dev \
-            mono-devel \
-            python3-dev \
-            ruby-dev \
-            tcl \
-            tcl-dev \
-            libicu-dev \
-            pkg-config \
-            libpoppler-glib-dev \
-            libglib2.0-dev \
-            libe-book-dev \
-            libetonyek-dev \
-            libgepub-0.7-dev \
-            libgmime-3.0-dev \
-            libarchive-dev \
-            libabw-dev \
-            libcdr-dev \
-            libextractor-dev \
-            libmwaw-dev \
-            libreofficekit-dev libreoffice-calc libreoffice-draw libreoffice-impress libreoffice-writer \
-            libspectre-dev \
-            libtesseract-dev \
-            tesseract-ocr-eng
+      run: "apt-get update\napt-get install -y \\\n    xz-utils \\\n    python3-sphinx \\\n    libpcre2-dev\
+        \ \\\n    libmagic-dev \\\n    lua5.4 \\\n    liblua5.4-dev \\\n    mono-devel \\\n    python3-dev\
+        \ \\\n    ruby-dev \\\n    tcl \\\n    tcl-dev \\\n    libicu-dev \\\n    pkg-config \\\n    libpoppler-glib-dev\
+        \ \\\n    libglib2.0-dev \\\n    libe-book-dev \\\n    libetonyek-dev \\\n    libgepub-0.7-dev\
+        \ \\\n    libgmime-3.0-dev \\\n    libarchive-dev \\\n    libabw-dev \\\n    libcdr-dev \\\n \
+        \   libextractor-dev \\\n    libmwaw-dev \\\n    libreofficekit-dev libreoffice-calc libreoffice-draw\
+        \ libreoffice-impress libreoffice-writer \\\n    libspectre-dev \\\n    libtesseract-dev \\\n\
+        \    tesseract-ocr-eng\n"
     - name: Install CCache
       uses: hendrikmuhs/ccache-action@v1.2.21
       with:
@@ -1207,75 +1338,118 @@ jobs:
       with:
         name: artifact
     - name: Unpack distribution
-      run: |
-        pushd xapian-core
+      run: 'pushd xapian-core
+
         tar --strip-components=1 -xf xapian-core-*.tar.xz
+
         popd
+
         pushd xapian-omega
+
         tar --strip-components=1 -xf xapian-omega-*.tar.xz
+
         popd
+
         pushd xapian-bindings
+
         tar --strip-components=1 -xf xapian-bindings-*.tar.xz
+
         popd
+
         pushd xapian-letor
+
         tar --strip-components=1 -xf xapian-letor-*.tar.xz
+
         popd
+
+        '
     - name: configure
-      run: |
-        export CC='ccache gcc'
-        export CXX='ccache g++'
+      run: 'export CC=''ccache gcc''
+
+        export CXX=''ccache g++''
+
         pushd xapian-core
+
         ./configure --enable-werror
+
         export XAPIAN_CONFIG=$PWD/xapian-config
+
         popd
+
         pushd xapian-omega
+
         ./configure --enable-werror
+
         popd
+
         pushd xapian-bindings
+
         ./configure --enable-werror
+
         popd
+
         pushd xapian-letor
+
         ./configure --enable-werror
+
         popd
+
+        '
     - name: make
-      run: |
-        make -j2 -C xapian-core
+      run: 'make -j2 -C xapian-core
+
         make -j2 -C xapian-omega
+
         make -j2 -C xapian-bindings
+
         make -j2 -C xapian-letor
+
+        '
     - name: Run tests
-      run: |
-        export AUTOMATED_TESTING=1
+      run: 'export AUTOMATED_TESTING=1
+
         export VERBOSE=1
+
         make -j2 -C xapian-core check
+
         make -j2 -C xapian-omega check
+
         make -j2 -C xapian-bindings check
+
         make -j2 -C xapian-letor check
+
+        '
     - name: Save log files
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
         name: logs-${{ github.job }}-${{ github.sha }}
         overwrite: true
-        path: |
-          **/*.log
+        path: '**/*.log
 
+          '
   macos:
     strategy:
       fail-fast: false
       matrix:
-        version: [27, 26, 15]
+        version:
+        - 27
+        - 26
+        - 15
         include:
-          - version: 27
-            runs-on: 'xcode-27'
+        - version: 27
+          runs-on: xcode-27
     runs-on: ${{ matrix.runs-on || format('macos-{0}', matrix.version) }}
     needs: makedist
     steps:
     - name: Remove unwanted taps
-      run: |
-        # Remove taps we don't use, which avoids warnings about untrusted taps
-        # and means we're testing a more standard homebrew setup.
+      run: '# Remove taps we don''t use, which avoids warnings about untrusted taps
+
+        # and means we''re testing a more standard homebrew setup.
+
         brew untap --force aws/tap hashicorp/tap azure/bicep || true
+
+        '
     - name: Install CCache
       uses: hendrikmuhs/ccache-action@v1.2.21
       with:
@@ -1285,101 +1459,122 @@ jobs:
       with:
         name: artifact
     - name: Unpack distribution
-      run: |
-        pushd xapian-core
+      run: 'pushd xapian-core
+
         tar --strip-components=1 -xf xapian-core-*.tar.xz
+
         popd
+
         pushd xapian-omega
+
         tar --strip-components=1 -xf xapian-omega-*.tar.xz
+
         popd
+
         pushd xapian-bindings
+
         tar --strip-components=1 -xf xapian-bindings-*.tar.xz
+
         popd
+
         pushd xapian-letor
+
         tar --strip-components=1 -xf xapian-letor-*.tar.xz
+
         popd
+
+        '
     - name: Install package dependencies
-      run: |
-        # Uninstall openssl@1.1 on macos-15 as it prevents installing openssl@3
-        # which is pulled in as an indirect dependency.
-        [ '${{ matrix.version }}' != 15 ] || brew uninstall openssl@1.1 || true
-        brew update-if-needed
-        brew install -q \
-            gmime \
-            icu4c \
-            libabw \
-            libarchive \
-            libcdr \
-            libetonyek \
-            libextractor \
-            libiconv \
-            libmagic \
-            libmwaw \
-            libspectre \
-            lua \
-            pcre2 \
-            php \
-            pkgconfig \
-            poppler \
-            python \
-            tcl-tk \
-            tesseract
-        pip3 install --user --break-system-packages Sphinx
-        # mono-mdk: "make check" fails on arm64 macos-15, 26 and 27 (but worked
-        # on x86_64 macos-12 and 13).  Last checked 2026-09-20.
-        #
-        # libeatmydata doesn't currently actually do anything on macOS:
-        # https://github.com/stewartsmith/libeatmydata/issues/34
-        # It's also started failing to even run in homebrew so don't install
-        # for now.
+      run: "# Uninstall openssl@1.1 on macos-15 as it prevents installing openssl@3\n# which is pulled\
+        \ in as an indirect dependency.\n[ '${{ matrix.version }}' != 15 ] || brew uninstall openssl@1.1\
+        \ || true\nbrew update-if-needed\nbrew install -q \\\n    gmime \\\n    icu4c \\\n    libabw \\\
+        \n    libarchive \\\n    libcdr \\\n    libetonyek \\\n    libextractor \\\n    libiconv \\\n\
+        \    libmagic \\\n    libmwaw \\\n    libspectre \\\n    lua \\\n    pcre2 \\\n    php \\\n  \
+        \  pkgconfig \\\n    poppler \\\n    python \\\n    tcl-tk \\\n    tesseract\npip3 install --user\
+        \ --break-system-packages Sphinx\n# mono-mdk: \"make check\" fails on arm64 macos-15, 26 and 27\
+        \ (but worked\n# on x86_64 macos-latest and 13).  Last checked 2026-09-20.\n#\n# libeatmydata doesn't\
+        \ currently actually do anything on macOS:\n# https://github.com/stewartsmith/libeatmydata/issues/34\n\
+        # It's also started failing to even run in homebrew so don't install\n# for now.\n"
     - name: configure
-      run: |
-        export CC='ccache gcc'
-        export CXX='ccache g++'
+      run: 'export CC=''ccache gcc''
+
+        export CXX=''ccache g++''
+
         export PKG_CONFIG_PATH="$(brew --prefix icu4c)/lib/pkgconfig"
+
         pushd xapian-core
-        ./configure --enable-werror --prefix='${{ runner.temp }}/XapianInstall'
+
+        ./configure --enable-werror --prefix=''${{ runner.temp }}/XapianInstall''
+
         export XAPIAN_CONFIG=$PWD/xapian-config
+
         popd
+
         pushd xapian-omega
+
         ./configure --enable-werror --with-libiconv-prefix="$(brew --prefix libiconv)" CPPFLAGS="-I${HOMEBREW_PREFIX:-/usr/local}/include"
+
         popd
+
         pushd xapian-bindings
+
         # Homebrew package mono-mdk-for-visual-studio is pre-installed in the
+
         # image so we need to select the bindings we want except for csharp
+
         # as that currently fails on aarch64 macos.
-        ./configure --enable-werror --with-java --with-lua --with-perl --with-php --with-python3 --with-ruby --with-tcl
+
+        ./configure --enable-werror --with-java --with-lua --with-perl --with-php --with-python3 --with-ruby
+        --with-tcl
+
         popd
+
         pushd xapian-letor
+
         ./configure --enable-werror
+
         popd
+
+        '
     - name: make
-      run: |
-        make -j3 -C xapian-core
+      run: 'make -j3 -C xapian-core
+
         make -j3 -C xapian-core install
+
         make -j3 -C xapian-omega
+
         make -j3 -C xapian-bindings
+
         make -j3 -C xapian-letor
+
+        '
     - name: Run tests
-      run: |
-        export LIBEXTRACTOR_PREFIX=${HOMEBREW_PREFIX:-/usr/local}/lib/libextractor
+      run: 'export LIBEXTRACTOR_PREFIX=${HOMEBREW_PREFIX:-/usr/local}/lib/libextractor
+
         export AUTOMATED_TESTING=1
+
         export VERBOSE=1
+
         make -j3 -C xapian-core check
+
         make -j3 -C xapian-omega check
+
         make -j3 -C xapian-bindings check
+
         make -j3 -C xapian-letor check
+
+        '
     - name: Save log files
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
         name: logs-${{ github.job }}-${{ github.sha }}
         overwrite: true
-        path: |
-          **/*.log
+        path: '**/*.log
 
+          '
   mingw64-i686-cross:
-    runs-on: 'ubuntu-22.04'
+    runs-on: ubuntu-22.04
     needs: makedist
     steps:
     - name: Install CCache
@@ -1391,63 +1586,88 @@ jobs:
       with:
         name: artifact
     - name: Unpack distribution
-      run: |
-        pushd xapian-core
+      run: 'pushd xapian-core
+
         tar --strip-components=1 -xf xapian-core-*.tar.xz
+
         popd
+
         pushd xapian-letor
+
         tar --strip-components=1 -xf xapian-letor-*.tar.xz
+
         popd
+
+        '
     - name: Install package dependencies
-      run: |
-        sudo apt-get update
-        sudo apt-get install \
-            g++-mingw-w64-i686-win32 \
-            mingw-w64-i686-dev \
-            binutils-mingw-w64-i686 \
-            libz-mingw-w64-dev \
-            mingw-w64-tools
+      run: "sudo apt-get update\nsudo apt-get install \\\n    g++-mingw-w64-i686-win32 \\\n    mingw-w64-i686-dev\
+        \ \\\n    binutils-mingw-w64-i686 \\\n    libz-mingw-w64-dev \\\n    mingw-w64-tools\n"
     - name: configure
-      run: |
-        export EATMYDATA=
+      run: 'export EATMYDATA=
+
         export PATH=/usr/lib/ccache:$PATH
+
         pushd xapian-core
+
         ./configure --enable-werror --host i686-w64-mingw32
+
         export XAPIAN_CONFIG=$PWD/xapian-config
+
         popd
+
         pushd xapian-letor
+
         ./configure --enable-werror --host i686-w64-mingw32
+
         popd
+
+        '
     - name: make
-      run: |
-        export PATH=/usr/lib/ccache:$PATH
+      run: 'export PATH=/usr/lib/ccache:$PATH
+
         make -j2 -C xapian-core
+
         make -j2 -C xapian-letor
+
+        '
     - name: Run tests
-      run: |
-        # Stop mono binfmt trying to run .exe files.
+      run: '# Stop mono binfmt trying to run .exe files.
+
         sudo apt-get purge mono-runtime
+
         sudo dpkg --add-architecture i386
+
         sudo apt-get update
+
         sudo apt-get install wine32 wine-binfmt:amd64 wine:amd64
+
         export AUTOMATED_TESTING=1
+
         export VERBOSE=1
-        export WINEPATH="$PWD/xapian-core/.libs;/usr/lib/gcc/i686-w64-mingw32/`i686-w64-mingw32-g++ --version 2>/dev/null|head -n1|sed 's/.*) //;s/ .*//'`"
+
+        export WINEPATH="$PWD/xapian-core/.libs;/usr/lib/gcc/i686-w64-mingw32/`i686-w64-mingw32-g++ --version
+        2>/dev/null|head -n1|sed ''s/.*) //;s/ .*//''`"
+
         export XAPIAN_TESTSUITE_RUNNING_UNDER_WINE=1
+
         make -j2 -C xapian-core check
+
         export WINEPATH="$PWD/xapian-letor/.libs;$WINEPATH"
+
         make -j2 -C xapian-letor check
+
+        '
     - name: Save log files
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
         name: logs-${{ github.job }}-${{ github.sha }}
         overwrite: true
-        path: |
-          **/*.log
+        path: '**/*.log
 
+          '
   mingw64-x86-64-cross:
-    runs-on: 'ubuntu-22.04'
+    runs-on: ubuntu-22.04
     needs: makedist
     steps:
     - name: Install CCache
@@ -1459,69 +1679,86 @@ jobs:
       with:
         name: artifact
     - name: Unpack distribution
-      run: |
-        pushd xapian-core
+      run: 'pushd xapian-core
+
         tar --strip-components=1 -xf xapian-core-*.tar.xz
+
         popd
+
         pushd xapian-letor
+
         tar --strip-components=1 -xf xapian-letor-*.tar.xz
+
         popd
+
+        '
     - name: Install package dependencies
-      run: |
-        sudo apt-get update
-        # Stop mono binfmt trying to run .exe files.
-        sudo apt-get purge mono-runtime
-        sudo apt-get install \
-            g++-mingw-w64-x86-64-win32 \
-            mingw-w64-x86-64-dev \
-            binutils-mingw-w64-x86-64 \
-            libz-mingw-w64-dev \
-            mingw-w64-tools \
-            wine-binfmt \
-            wine \
-            wine64
-        sudo dpkg --add-architecture i386
-        sudo apt-get update
-        sudo apt-get install wine32
+      run: "sudo apt-get update\n# Stop mono binfmt trying to run .exe files.\nsudo apt-get purge mono-runtime\n\
+        sudo apt-get install \\\n    g++-mingw-w64-x86-64-win32 \\\n    mingw-w64-x86-64-dev \\\n    binutils-mingw-w64-x86-64\
+        \ \\\n    libz-mingw-w64-dev \\\n    mingw-w64-tools \\\n    wine-binfmt \\\n    wine \\\n   \
+        \ wine64\nsudo dpkg --add-architecture i386\nsudo apt-get update\nsudo apt-get install wine32\n"
     - name: configure
-      run: |
-        export EATMYDATA=
+      run: 'export EATMYDATA=
+
         export PATH=/usr/lib/ccache:$PATH
+
         pushd xapian-core
+
         ./configure --enable-werror --host x86_64-w64-mingw32
+
         export XAPIAN_CONFIG=$PWD/xapian-config
+
         popd
+
         pushd xapian-letor
+
         ./configure --enable-werror --host x86_64-w64-mingw32
+
         popd
+
+        '
     - name: make
-      run: |
-        export PATH=/usr/lib/ccache:$PATH
+      run: 'export PATH=/usr/lib/ccache:$PATH
+
         make -j2 -C xapian-core
+
         make -j2 -C xapian-letor
+
+        '
     - name: Run tests
-      run: |
-        export AUTOMATED_TESTING=1
+      run: 'export AUTOMATED_TESTING=1
+
         export VERBOSE=1
-        export WINEPATH="$PWD/xapian-core/.libs;/usr/lib/gcc/x86_64-w64-mingw32/`x86_64-w64-mingw32-g++ --version 2>/dev/null|head -n1|sed 's/.*) //;s/ .*//'`"
+
+        export WINEPATH="$PWD/xapian-core/.libs;/usr/lib/gcc/x86_64-w64-mingw32/`x86_64-w64-mingw32-g++
+        --version 2>/dev/null|head -n1|sed ''s/.*) //;s/ .*//''`"
+
         export XAPIAN_TESTSUITE_RUNNING_UNDER_WINE=1
+
         # This used to work, but started to fail as of c8be1001e52b.  The
+
         # parent commit dc08ce918f13 built OK at the time, but rebuilding now
-        # it also fails so this isn't due to a Xapian code change.
+
+        # it also fails so this isn''t due to a Xapian code change.
+
         # make -j2 -C xapian-core check
+
         export WINEPATH="$PWD/xapian-letor/.libs;$WINEPATH"
+
         make -j2 -C xapian-letor check
+
+        '
     - name: Save log files
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
         name: logs-${{ github.job }}-${{ github.sha }}
         overwrite: true
-        path: |
-          **/*.log
+        path: '**/*.log
 
+          '
   Fedora:
-    runs-on: 'ubuntu-26.04'
+    runs-on: ubuntu-26.04
     container: fedora:35
     needs: makedist
     steps:
@@ -1536,82 +1773,122 @@ jobs:
       with:
         name: artifact
     - name: Unpack distribution
-      run: |
-        pushd xapian-core
+      run: 'pushd xapian-core
+
         tar --strip-components=1 -xf xapian-core-*.tar.xz
+
         popd
+
         pushd xapian-omega
+
         tar --strip-components=1 -xf xapian-omega-*.tar.xz
+
         popd
+
         pushd xapian-bindings
+
         tar --strip-components=1 -xf xapian-bindings-*.tar.xz
+
         popd
+
         pushd xapian-letor
+
         tar --strip-components=1 -xf xapian-letor-*.tar.xz
+
         popd
+
+        '
     - name: Install package dependencies
-      run: |
-        dnf install -y --nodocs \
+      run: 'dnf install -y --nodocs \
+
         gcc-c++ file-devel pcre2-devel perl zlib-devel make pkg-config \
+
         python3-devel python3-setuptools python3-sphinx \
+
         ruby ruby-devel rubygems rubygem-rdoc rubygem-json rubygem-test-unit \
+
         tcl-devel
+
+        '
     - name: configure
-      run: |
-        export CC='ccache gcc'
-        export CXX='ccache g++'
+      run: 'export CC=''ccache gcc''
+
+        export CXX=''ccache g++''
+
         pushd xapian-core
+
         ./configure --enable-werror
+
         export XAPIAN_CONFIG=$PWD/xapian-config
+
         popd
+
         pushd xapian-omega
+
         ./configure --enable-werror
+
         popd
+
         pushd xapian-bindings
+
         ./configure --enable-werror
+
         popd
+
         pushd xapian-letor
+
         ./configure --enable-werror
+
         popd
+
+        '
     - name: make
-      run: |
-        make -j2 -C xapian-core
+      run: 'make -j2 -C xapian-core
+
         make -j2 -C xapian-omega
+
         make -j2 -C xapian-bindings
+
         make -j2 -C xapian-letor
+
+        '
     - name: Run tests
-      run: |
-        export AUTOMATED_TESTING=1
+      run: 'export AUTOMATED_TESTING=1
+
         export VERBOSE=1
+
         make -j2 -C xapian-core check
+
         make -j2 -C xapian-omega check
+
         make -j2 -C xapian-bindings check
+
         make -j2 -C xapian-letor check
+
+        '
     - name: Save log files
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
         name: logs-${{ github.job }}-${{ github.sha }}
         overwrite: true
-        path: |
-          **/*.log
+        path: '**/*.log
 
+          '
   android-cross:
-    runs-on: 'ubuntu-24.04'
+    runs-on: ubuntu-24.04
     env:
-      # Use the default ANDROID_NDK.
-      # ANDROID_NDK: '/usr/local/lib/android/sdk/ndk/26.3.11579264'
-      host_triplet: 'x86_64-linux-android21'
+      host_triplet: x86_64-linux-android21
     needs: makedist
     steps:
     - name: Enable KVM group perms
-      # This enables hardware acceleration.  It's documented as only working on
-      # the large runners but is quick so seems worth trying even if it may have
-      # no effect on the standard runners.
-      run: |
-        echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+      run: 'echo ''KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"'' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+
         sudo udevadm control --reload-rules
+
         sudo udevadm trigger --name-match=kvm
+
+        '
     - name: Install CCache
       uses: hendrikmuhs/ccache-action@v1.2.21
       with:
@@ -1621,68 +1898,68 @@ jobs:
       with:
         name: artifact
     - name: Unpack distribution
-      run: |
-        pushd xapian-core
+      run: 'pushd xapian-core
+
         tar --strip-components=1 -xf xapian-core-*.tar.xz
+
         popd
+
+        '
     - name: configure
-      run: |
-        PATH=$PATH:$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin
-        # Report which toolchains are available.
-        ls -l $ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/*-android*-clang++
-        cd xapian-core
-        # Since NDK r27 -static-libstdc++ is apparently required, which in turn
-        # seems to require --disable-shared.
-        #
-        # Force not to use eatmydata even if it's installed, since it won't be
-        # inside the emulator.
-        ./configure --enable-werror \
-            --host=$host_triplet \
-            --disable-shared \
-            CC="ccache ${host_triplet}-clang" \
-            CXX="ccache ${host_triplet}-clang++" \
-            LDFLAGS="-static-libstdc++" \
-            PKG_CONFIG=/bin/false \
-            EATMYDATA=
+      run: "PATH=$PATH:$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin\n# Report which toolchains\
+        \ are available.\nls -l $ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/*-android*-clang++\n\
+        cd xapian-core\n# Since NDK r27 -static-libstdc++ is apparently required, which in turn\n# seems\
+        \ to require --disable-shared.\n#\n# Force not to use eatmydata even if it's installed, since\
+        \ it won't be\n# inside the emulator.\n./configure --enable-werror \\\n    --host=$host_triplet\
+        \ \\\n    --disable-shared \\\n    CC=\"ccache ${host_triplet}-clang\" \\\n    CXX=\"ccache ${host_triplet}-clang++\"\
+        \ \\\n    LDFLAGS=\"-static-libstdc++\" \\\n    PKG_CONFIG=/bin/false \\\n    EATMYDATA=\n"
     - name: make
-      run: |
-        PATH=$PATH:$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin
+      run: 'PATH=$PATH:$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin
+
         make -j2 -C xapian-core
+
         make -j2 -C xapian-core/tests apitest internaltest stemtest unittest
+
+        '
     - name: Run tests
       uses: reactivecircus/android-emulator-runner@v2
       with:
         api-level: 33
         arch: x86_64
         working-directory: xapian-core
-        script: |
-          adb shell 'mkdir /data/local/tmp/bin /data/local/tmp/tests /data/local/tmp/unicode'
+        script: 'adb shell ''mkdir /data/local/tmp/bin /data/local/tmp/tests /data/local/tmp/unicode''
+
           adb push bin/xapian-progsrv bin/xapian-tcpsrv /data/local/tmp/bin
-          adb push tests/apitest tests/internaltest tests/stemtest tests/unittest tests/runtest tests/testdata /data/local/tmp/tests
+
+          adb push tests/apitest tests/internaltest tests/stemtest tests/unittest tests/runtest tests/testdata
+          /data/local/tmp/tests
+
           adb push unicode/UnicodeData.txt /data/local/tmp/unicode
-          adb shell 'cd /data/local/tmp/tests && AUTOMATED_TESTING=1 sh runtest ./unittest'
-          adb shell 'cd /data/local/tmp/tests && AUTOMATED_TESTING=1 sh runtest ./internaltest'
-          adb shell 'cd /data/local/tmp/tests && AUTOMATED_TESTING=1 sh runtest ./stemtest'
-          adb shell 'cd /data/local/tmp/tests && AUTOMATED_TESTING=1 sh runtest ./apitest'
+
+          adb shell ''cd /data/local/tmp/tests && AUTOMATED_TESTING=1 sh runtest ./unittest''
+
+          adb shell ''cd /data/local/tmp/tests && AUTOMATED_TESTING=1 sh runtest ./internaltest''
+
+          adb shell ''cd /data/local/tmp/tests && AUTOMATED_TESTING=1 sh runtest ./stemtest''
+
+          adb shell ''cd /data/local/tmp/tests && AUTOMATED_TESTING=1 sh runtest ./apitest''
+
+          '
     - name: Save log files
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
         name: logs-${{ github.job }}-${{ github.sha }}
         overwrite: true
-        path: |
-          **/*.log
+        path: '**/*.log
 
+          '
   cygwin:
-    # We only test 64-bit cygwin as 32-bit support has been dropped as of
-    # Cygwin 3.4:
-    # https://cygwin.com/pipermail/cygwin/2022-November/252542.html
-    runs-on: 'windows-2025'
+    runs-on: windows-2025
     needs: makedist
     defaults:
       run:
-        # `-o igncr` needed as GHA supplies shell fragments with DOS EOLs.
-        shell: 'C:\tools\cygwin\bin\bash.EXE --noprofile --norc -e -o igncr -o pipefail {0}'
+        shell: C:\tools\cygwin\bin\bash.EXE --noprofile --norc -e -o igncr -o pipefail {0}
     steps:
     - name: Install Cygwin
       uses: egor-tensin/setup-cygwin@v4
@@ -1697,61 +1974,98 @@ jobs:
       with:
         name: artifact
     - name: Unpack distribution
-      run: |
-        pushd xapian-core
+      run: 'pushd xapian-core
+
         tar --strip-components=1 -xf xapian-core-*.tar.xz
+
         popd
+
         pushd xapian-omega
+
         tar --strip-components=1 -xf xapian-omega-*.tar.xz
+
         popd
+
         pushd xapian-bindings
+
         tar --strip-components=1 -xf xapian-bindings-*.tar.xz
+
         popd
+
         pushd xapian-letor
+
         tar --strip-components=1 -xf xapian-letor-*.tar.xz
+
         popd
+
+        '
     - name: configure
-      run: |
-        export CC='ccache gcc'
-        export CXX='ccache g++'
+      run: 'export CC=''ccache gcc''
+
+        export CXX=''ccache g++''
+
         pushd xapian-core
+
         ./configure --enable-werror
+
         export XAPIAN_CONFIG=$PWD/xapian-config
+
         popd
+
         pushd xapian-omega
+
         ./configure --enable-werror
+
         popd
+
         # pushd xapian-bindings
+
         # ./configure --enable-werror
+
         # popd
+
         pushd xapian-letor
+
         ./configure --enable-werror
+
         popd
+
+        '
     - name: make
-      run: |
-        make -j2 -C xapian-core
+      run: 'make -j2 -C xapian-core
+
         make -j2 -C xapian-omega
+
         # make -j2 -C xapian-bindings
+
         make -j2 -C xapian-letor
+
+        '
     - name: Run tests
-      run: |
-        export AUTOMATED_TESTING=1
+      run: 'export AUTOMATED_TESTING=1
+
         export VERBOSE=1
+
         make -j2 -C xapian-core check
+
         make -j2 -C xapian-omega check
+
         # make -j2 -C xapian-bindings check
+
         make -j2 -C xapian-letor check
+
+        '
     - name: Save log files
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
         name: logs-${{ github.job }}-${{ github.sha }}
         overwrite: true
-        path: |
-          **/*.log
+        path: '**/*.log
 
+          '
   msys2-mingw32:
-    runs-on: 'windows-2025'
+    runs-on: windows-2025
     needs: makedist
     defaults:
       run:
@@ -1762,10 +2076,7 @@ jobs:
         msystem: mingw32
         suppress-deprecation-warnings: msystem-mingw32
         install: base-devel perl
-        pacboy: >-
-          gcc:p
-          pcre2:p
-          zlib:p
+        pacboy: gcc:p pcre2:p zlib:p
     - name: Install CCache
       uses: hendrikmuhs/ccache-action@v1.2.21
       with:
@@ -1776,79 +2087,132 @@ jobs:
       with:
         name: artifact
     - name: Unpack distribution
-      run: |
-        pushd xapian-core
+      run: 'pushd xapian-core
+
         tar --strip-components=1 -xf xapian-core-*.tar.xz
+
         popd
+
         # file package (and hence libmagic) no longer available for mingw32
+
         # pushd xapian-omega
+
         # tar --strip-components=1 -xf xapian-omega-*.tar.xz
+
         # popd
+
         # pushd xapian-bindings
+
         # tar --strip-components=1 -xf xapian-bindings-*.tar.xz
+
         # popd
+
         pushd xapian-letor
+
         tar --strip-components=1 -xf xapian-letor-*.tar.xz
+
         popd
+
+        '
     - name: configure
-      run: |
-        PATH=/c/Users/runneradmin/.cargo/bin:$PATH
-        export CC='sccache gcc'
-        export CXX='sccache g++'
+      run: 'PATH=/c/Users/runneradmin/.cargo/bin:$PATH
+
+        export CC=''sccache gcc''
+
+        export CXX=''sccache g++''
+
         pushd xapian-core
+
         ./configure --enable-werror
+
         export XAPIAN_CONFIG=$PWD/xapian-config
+
         popd
+
         #pushd xapian-omega
+
         #./configure --enable-werror
+
         #popd
+
         # pushd xapian-bindings
+
         # ./configure --enable-werror
+
         # popd
+
         pushd xapian-letor
+
         ./configure --enable-werror
+
         popd
+
+        '
     - name: make
-      run: |
-        PATH=/c/Users/runneradmin/.cargo/bin:$PATH
+      run: 'PATH=/c/Users/runneradmin/.cargo/bin:$PATH
+
         make -j2 -C xapian-core
+
         # make -j2 -C xapian-omega
+
         # make -j2 -C xapian-bindings
+
         make -j2 -C xapian-letor
+
+        '
     - name: Run tests
-      run: |
-        PATH=/c/Users/runneradmin/.cargo/bin:$PATH
+      run: 'PATH=/c/Users/runneradmin/.cargo/bin:$PATH
+
         export AUTOMATED_TESTING=1
+
         export VERBOSE=1
+
         make -j2 -C xapian-core check
+
         # # omindextest started to fail 2024-12-09 (last good run 2024-12-05),
+
         # # apparently in omindex, with:
+
         # #   *** stack smashing detected ***: terminated
+
         # # Rerunning the last good run fails the same way so this appears to be
+
         # # down to a bug introduced in one of the dependencies rather than a
+
         # # bug in xapian-omega.  The 32-bit msys2 environments are deprecated
-        # # so this doesn't seem worth investing a lot of time into so just
+
+        # # so this doesn''t seem worth investing a lot of time into so just
+
         # # replace omindextest with a simple script which skips this test.
-        # printf '#!/bin/sh\nexit 77\n' > xapian-omega/omindextest
+
+        # printf ''#!/bin/sh\nexit 77\n'' > xapian-omega/omindextest
+
         # chmod 755 xapian-omega/omindextest
+
         # make -j2 -C xapian-omega check
+
         # make -j2 -C xapian-bindings check
+
         make -j2 -C xapian-letor check
+
+        '
     - name: Save log files
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
         name: logs-${{ github.job }}-${{ github.sha }}
         overwrite: true
-        path: |
-          **/*.log
+        path: '**/*.log
 
+          '
   msys2:
     strategy:
       fail-fast: false
       matrix:
-        environment: [mingw64, ucrt64]
-    runs-on: 'windows-2025'
+        environment:
+        - mingw64
+        - ucrt64
+    runs-on: windows-2025
     needs: makedist
     defaults:
       run:
@@ -1859,11 +2223,7 @@ jobs:
         msystem: ${{ matrix.environment }}
         suppress-deprecation-warnings: msystem-mingw64
         install: base-devel perl
-        pacboy: >-
-          file:p
-          gcc:p
-          pcre2:p
-          zlib:p
+        pacboy: file:p gcc:p pcre2:p zlib:p
     - name: Install CCache
       uses: hendrikmuhs/ccache-action@v1.2.21
       with:
@@ -1874,73 +2234,117 @@ jobs:
       with:
         name: artifact
     - name: Unpack distribution
-      run: |
-        pushd xapian-core
+      run: 'pushd xapian-core
+
         tar --strip-components=1 -xf xapian-core-*.tar.xz
+
         popd
+
         pushd xapian-omega
+
         tar --strip-components=1 -xf xapian-omega-*.tar.xz
+
         popd
+
         # pushd xapian-bindings
+
         # tar --strip-components=1 -xf xapian-bindings-*.tar.xz
+
         # popd
+
         pushd xapian-letor
+
         tar --strip-components=1 -xf xapian-letor-*.tar.xz
+
         popd
+
+        '
     - name: configure
-      run: |
-        PATH=/c/Users/runneradmin/.cargo/bin:$PATH
-        export CC='sccache gcc'
-        export CXX='sccache g++'
+      run: 'PATH=/c/Users/runneradmin/.cargo/bin:$PATH
+
+        export CC=''sccache gcc''
+
+        export CXX=''sccache g++''
+
         pushd xapian-core
+
         ./configure --enable-werror
+
         export XAPIAN_CONFIG=$PWD/xapian-config
+
         popd
+
         pushd xapian-omega
+
         ./configure --enable-werror
+
         popd
+
         # pushd xapian-bindings
+
         # ./configure --enable-werror
+
         # popd
+
         pushd xapian-letor
+
         ./configure --enable-werror
+
         popd
+
+        '
     - name: make
-      run: |
-        PATH=/c/Users/runneradmin/.cargo/bin:$PATH
+      run: 'PATH=/c/Users/runneradmin/.cargo/bin:$PATH
+
         make -j2 -C xapian-core
+
         make -j2 -C xapian-omega
+
         # make -j2 -C xapian-bindings
+
         make -j2 -C xapian-letor
+
+        '
     - name: Run tests
-      run: |
-        PATH=/c/Users/runneradmin/.cargo/bin:$PATH
+      run: 'PATH=/c/Users/runneradmin/.cargo/bin:$PATH
+
         export AUTOMATED_TESTING=1
+
         export VERBOSE=1
+
         make -j2 -C xapian-core check
+
         make -j2 -C xapian-omega check
+
         # make -j2 -C xapian-bindings check
+
         make -j2 -C xapian-letor check
+
+        '
     - name: Save log files
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
         name: logs-${{ github.job }}-${{ github.sha }}
         overwrite: true
-        path: |
-          **/*.log
+        path: '**/*.log
 
+          '
   msvc:
     strategy:
       fail-fast: false
       matrix:
-        version: [2022, 2027]
-        arch: [x86, x64]
+        version:
+        - 2022
+        - 2027
+        arch:
+        - x86
+        - x64
         include:
-          - version: 2022
-            runs-on: 'windows-2022'
-          - version: 2027
-            runs-on: 'windows-2025'
+        - version: 2022
+          runs-on: windows-latest
+        - version: 2027
+          runs-on: windows-2025
     runs-on: ${{ matrix.runs-on }}
     needs: makedist
     defaults:
@@ -1950,7 +2354,7 @@ jobs:
     - uses: msys2/setup-msys2@v2
       with:
         msystem: ucrt64
-        release: true # Use the pre-installed MSYS2
+        release: true
         path-type: inherit
         install: base-devel
     - name: Install CCache
@@ -1963,101 +2367,168 @@ jobs:
       with:
         name: artifact
     - name: Unpack distribution
-      run: |
-        pushd xapian-core
+      run: 'pushd xapian-core
+
         tar --strip-components=1 -xf xapian-core-*.tar.xz
+
         popd
+
         # Need libmagic and PCRE for omega
+
         # pushd xapian-omega
+
         # tar --strip-components=1 -xf xapian-omega-*.tar.xz
+
         # popd
+
         # pushd xapian-bindings
+
         # tar --strip-components=1 -xf xapian-bindings-*.tar.xz
+
         # popd
+
         pushd xapian-letor
+
         tar --strip-components=1 -xf xapian-letor-*.tar.xz
+
         popd
+
+        '
     - name: Set up Visual Studio shell
       uses: egor-tensin/vs-shell@v2
       with:
         arch: ${{ matrix.arch }}
     - name: Build zlib
       shell: bash
-      run: |
-        # Setup sccache for cl.
+      run: '# Setup sccache for cl.
+
         ln /c/Users/runneradmin/.cargo/bin/{sccache.exe,cl.exe}
+
         PATH=/c/Users/runneradmin/.cargo/bin:$PATH
+
         # We find "link" from coreutils rather than from MSVC.  The coreutils
+
         # "link" is not a useful tool to us, so just delete it rather than
+
         # trying to reorder PATH.
+
         rm /usr/bin/link.exe || true
+
         mkdir zlib
+
         pushd zlib
-        curl --retry 5 --retry-connrefused -L https://github.com/xapian/xapian-dev-deps/releases/download/current/zlib-1.4.tar.gz|tar --strip-components=1 -zxf -
-        # Don't build zlib with -MD as it seems this flag needs to be used
-        # consistently across the build.  Don't use -Zi -Fd"zlib" as
-        # ccache/sccache don't seem to be able to handle that.
-        sed -i 's/\(^CFLAGS  *= *-nologo \)-MD \(.* \)-Zi -Fd"zlib" /\1\2/' win32/Makefile.msc
+
+        curl --retry 5 --retry-connrefused -L https://github.com/xapian/xapian-dev-deps/releases/download/current/zlib-1.4.tar.gz|tar
+        --strip-components=1 -zxf -
+
+        # Don''t build zlib with -MD as it seems this flag needs to be used
+
+        # consistently across the build.  Don''t use -Zi -Fd"zlib" as
+
+        # ccache/sccache don''t seem to be able to handle that.
+
+        sed -i ''s/\(^CFLAGS  *= *-nologo \)-MD \(.* \)-Zi -Fd"zlib" /\1\2/'' win32/Makefile.msc
+
         # Only build the shared library.
-        nmake -nologo -f 'win32\Makefile.msc' zlib1.dll
+
+        nmake -nologo -f ''win32\Makefile.msc'' zlib1.dll
+
         #FIXME: msvc*-x86 had
+
         ## Only build the static library.
-        #nmake -nologo -f 'win32\Makefile.msc' zlib.lib
+
+        #nmake -nologo -f ''win32\Makefile.msc'' zlib.lib
+
         popd
+
+        '
     - name: configure
-      run: |
-        export AR=lib
+      run: 'export AR=lib
+
         export CC=cl
+
         export CXX="$PWD/xapian-core/compile cl"
+
         export CPPFLAGS="-I$PWD/zlib"
+
         export LD=link
+
         export LDFLAGS="-L$PWD/zlib"
+
         export NM=dumpbin
+
         # Avoid using /c/Strawberry/perl/bin/pkg-config
+
         export PKG_CONFIG=/bin/false
+
         PATH=/c/Users/runneradmin/.cargo/bin:$PATH
+
         pushd xapian-core
+
         ./configure --enable-werror
+
         export XAPIAN_CONFIG=$PWD/xapian-config
+
         popd
+
         # pushd xapian-omega
+
         # ./configure --enable-werror
+
         # popd
+
         # pushd xapian-bindings
+
         # ./configure --enable-werror
+
         # popd
+
         pushd xapian-letor
+
         ./configure --enable-werror
+
         popd
+
+        '
     - name: make
-      run: |
-        PATH=/c/Users/runneradmin/.cargo/bin:$PATH
+      run: 'PATH=/c/Users/runneradmin/.cargo/bin:$PATH
+
         make -j2 -C xapian-core
+
         # make -j2 -C xapian-omega
+
         # make -j2 -C xapian-bindings
+
         make -j2 -C xapian-letor
+
+        '
     - name: Run tests
-      run: |
-        PATH=/c/Users/runneradmin/.cargo/bin:$PATH
+      run: 'PATH=/c/Users/runneradmin/.cargo/bin:$PATH
+
         export AUTOMATED_TESTING=1
+
         export VERBOSE=1
+
         make -j2 -C xapian-core check
+
         # make -j2 -C xapian-omega check
+
         # make -j2 -C xapian-bindings check
+
         make -j2 -C xapian-letor check
+
+        '
     - name: Save log files
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
         name: logs-${{ github.job }}-${{ github.sha }}
         overwrite: true
-        path: |
-          **/*.log
+        path: '**/*.log
 
+          '
   clang-cl:
-    # 2026-11-25: Currently the windows-2025 image has a clang-cl which is too
-    # old to work with the MSVC version it has.
-    runs-on: 'windows-2022'
+    runs-on: windows-latest
     needs: makedist
     defaults:
       run:
@@ -2066,7 +2537,7 @@ jobs:
     - uses: msys2/setup-msys2@v2
       with:
         msystem: ucrt64
-        release: true # Use the pre-installed MSYS2
+        release: true
         path-type: inherit
         install: base-devel
     - name: Install CCache
@@ -2079,96 +2550,162 @@ jobs:
       with:
         name: artifact
     - name: Unpack distribution
-      run: |
-        pushd xapian-core
+      run: 'pushd xapian-core
+
         tar --strip-components=1 -xf xapian-core-*.tar.xz
+
         popd
+
         # Need libmagic and PCRE for omega
+
         # pushd xapian-omega
+
         # tar --strip-components=1 -xf xapian-omega-*.tar.xz
+
         # popd
+
         # pushd xapian-bindings
+
         # tar --strip-components=1 -xf xapian-bindings-*.tar.xz
+
         # popd
+
         pushd xapian-letor
+
         tar --strip-components=1 -xf xapian-letor-*.tar.xz
+
         popd
+
+        '
     - name: Set up Visual Studio shell
       uses: egor-tensin/vs-shell@v2
       with:
         arch: x64
     - name: Build zlib
       shell: bash
-      run: |
-        # Setup sccache for clang-cl.
+      run: '# Setup sccache for clang-cl.
+
         ln /c/Users/runneradmin/.cargo/bin/{sccache.exe,clang-cl.exe}
+
         PATH=/c/Users/runneradmin/.cargo/bin:$PATH
+
         # We find "link" from coreutils rather than from MSVC.  The coreutils
+
         # "link" is not a useful tool to us, so just delete it rather than
+
         # trying to reorder PATH.
+
         rm /usr/bin/link.exe || true
+
         mkdir zlib
+
         pushd zlib
-        curl --retry 5 --retry-connrefused -L https://github.com/xapian/xapian-dev-deps/releases/download/current/zlib-1.4.tar.gz|tar --strip-components=1 -zxf -
-        # Don't build zlib with -MD as it seems this flag needs to be used
-        # consistently across the build.  Don't use -Zi -Fd"zlib" as
-        # ccache/sccache don't seem to be able to handle that.
-        sed -i 's/\(^CFLAGS  *= *-nologo \)-MD \(.* \)-Zi -Fd"zlib" /\1\2/' win32/Makefile.msc
+
+        curl --retry 5 --retry-connrefused -L https://github.com/xapian/xapian-dev-deps/releases/download/current/zlib-1.4.tar.gz|tar
+        --strip-components=1 -zxf -
+
+        # Don''t build zlib with -MD as it seems this flag needs to be used
+
+        # consistently across the build.  Don''t use -Zi -Fd"zlib" as
+
+        # ccache/sccache don''t seem to be able to handle that.
+
+        sed -i ''s/\(^CFLAGS  *= *-nologo \)-MD \(.* \)-Zi -Fd"zlib" /\1\2/'' win32/Makefile.msc
+
         # Only build the shared library.
-        nmake -nologo -f 'win32\Makefile.msc' zlib1.dll CC=clang-cl
+
+        nmake -nologo -f ''win32\Makefile.msc'' zlib1.dll CC=clang-cl
+
         popd
+
+        '
     - name: configure
-      run: |
-        export AR=lib
+      run: 'export AR=lib
+
         export CC="clang-cl"
+
         export CXX="$PWD/xapian-core/compile clang-cl"
+
         export CPPFLAGS="-I$PWD/zlib"
+
         export LD=link
+
         export LDFLAGS="-L$PWD/zlib"
+
         export NM=dumpbin
+
         # Avoid using /c/Strawberry/perl/bin/pkg-config
+
         export PKG_CONFIG=/bin/false
+
         PATH=/c/Users/runneradmin/.cargo/bin:$PATH
+
         pushd xapian-core
+
         ./configure --enable-werror
+
         export XAPIAN_CONFIG=$PWD/xapian-config
+
         popd
+
         # pushd xapian-omega
+
         # ./configure --enable-werror
+
         # popd
+
         # pushd xapian-bindings
+
         # ./configure --enable-werror
+
         # popd
+
         pushd xapian-letor
+
         ./configure --enable-werror
+
         popd
+
+        '
     - name: make
-      run: |
-        PATH=/c/Users/runneradmin/.cargo/bin:$PATH
+      run: 'PATH=/c/Users/runneradmin/.cargo/bin:$PATH
+
         make -j2 -C xapian-core
+
         # make -j2 -C xapian-omega
+
         # make -j2 -C xapian-bindings
+
         make -j2 -C xapian-letor
+
+        '
     - name: Run tests
-      run: |
-        PATH=/c/Users/runneradmin/.cargo/bin:$PATH
+      run: 'PATH=/c/Users/runneradmin/.cargo/bin:$PATH
+
         export AUTOMATED_TESTING=1
+
         export VERBOSE=1
+
         make -j2 -C xapian-core check
+
         # make -j2 -C xapian-omega check
+
         # make -j2 -C xapian-bindings check
+
         make -j2 -C xapian-letor check
+
+        '
     - name: Save log files
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
         name: logs-${{ github.job }}-${{ github.sha }}
         overwrite: true
-        path: |
-          **/*.log
+        path: '**/*.log
 
+          '
   freebsd:
-    runs-on: 'ubuntu-26.04'
+    runs-on: ubuntu-26.04
     needs: makedist
     steps:
     - name: Install CCache
@@ -2180,70 +2717,114 @@ jobs:
       with:
         name: artifact
     - name: Unpack distribution
-      run: |
-        # Do actual unpacking in the VM, mostly to help reduce the size of the
+      run: '# Do actual unpacking in the VM, mostly to help reduce the size of the
+
         # rsync output in the logs.
+
+        '
     - uses: vmactions/freebsd-vm@v1
-      # Limit wasted resources if the VM action gets into an infinite loop.
       timeout-minutes: 60
       with:
-        # The default is csh!
         usesh: true
-        prepare: |
-          set -e
-          pkg install -y bash ccache libeatmydata lua54 openjdk21 openjdk21-jre perl5 php84 pcre2 pkgconf py312-sphinx python3 ruby rubygem-rdoc rubygem-test-unit tcl86
+        prepare: 'set -e
+
+          pkg install -y bash ccache libeatmydata lua54 openjdk21 openjdk21-jre perl5 php84 pcre2 pkgconf
+          py312-sphinx python3 ruby rubygem-rdoc rubygem-test-unit tcl86
+
           ccache --set-config=cache_dir="$GITHUB_WORKSPACE/.ccache"
-          ccache --set-config=max_size='500M'
+
+          ccache --set-config=max_size=''500M''
+
           ccache --set-config=compression=true
-        run: |
-          set -e
-          export CC='ccache cc'
-          export CXX='ccache c++'
+
+          '
+        run: 'set -e
+
+          export CC=''ccache cc''
+
+          export CXX=''ccache c++''
+
           export JAVA_HOME=/usr/local/openjdk21
+
           export TCLSH=tclsh8.6
+
           mv xapian-* "$HOME"
+
           cd
+
           cd xapian-core
+
           tar --strip-components=1 -xf xapian-core-*.tar.xz
+
           ./configure --enable-werror
+
           export XAPIAN_CONFIG=$PWD/xapian-config
+
           cd ..
+
           cd xapian-omega
+
           tar --strip-components=1 -xf xapian-omega-*.tar.xz
+
           ./configure --enable-werror
+
           cd ..
+
           cd xapian-bindings
+
           tar --strip-components=1 -xf xapian-bindings-*.tar.xz
-          ./configure --enable-werror --with-java --with-lua --with-perl --with-php --with-python3 --with-ruby --with-tcl
+
+          ./configure --enable-werror --with-java --with-lua --with-perl --with-php --with-python3 --with-ruby
+          --with-tcl
+
           cd ..
+
           cd xapian-letor
+
           tar --strip-components=1 -xf xapian-letor-*.tar.xz
+
           ./configure --enable-werror
+
           cd ..
+
           # Everything gets run in one script so use V=0 to reduce the size of
+
           # the log, but re-run without V=0 on failure to show the compiler
+
           # command line.
+
           make -j2 -C xapian-core V=0 || make -C xapian-core
+
           make -j2 -C xapian-omega V=0 || make -C xapian-omega
+
           make -j2 -C xapian-bindings V=0 || make -C xapian-bindings
+
           make -j2 -C xapian-letor V=0 || make -C xapian-letor
+
           export AUTOMATED_TESTING=1
+
           export VERBOSE=1
+
           make -j2 -C xapian-core check V=0
+
           make -j2 -C xapian-omega check V=0
+
           make -j2 -C xapian-bindings check V=0
+
           make -j2 -C xapian-letor check V=0
+
+          '
     - name: Save log files
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
         name: logs-${{ github.job }}-${{ github.sha }}
         overwrite: true
-        path: |
-          **/*.log
+        path: '**/*.log
 
+          '
   dragonfly:
-    runs-on: 'ubuntu-26.04'
+    runs-on: ubuntu-26.04
     needs: makedist
     steps:
     - name: Install CCache
@@ -2255,70 +2836,114 @@ jobs:
       with:
         name: artifact
     - name: Unpack distribution
-      run: |
-        # Do actual unpacking in the VM, mostly to help reduce the size of the
+      run: '# Do actual unpacking in the VM, mostly to help reduce the size of the
+
         # rsync output in the logs.
+
+        '
     - uses: vmactions/dragonflybsd-vm@v1
-      # Limit wasted resources if the VM action gets into an infinite loop.
       timeout-minutes: 60
       with:
-        # The default is csh!
         usesh: true
-        prepare: |
-          set -e
-          pkg install -y bash ccache libeatmydata lua54 openjdk17 openjdk17-jre perl5 php84 pcre2 pkgconf py312-sphinx python3 ruby rubygem-rdoc rubygem-test-unit tcl86
+        prepare: 'set -e
+
+          pkg install -y bash ccache libeatmydata lua54 openjdk17 openjdk17-jre perl5 php84 pcre2 pkgconf
+          py312-sphinx python3 ruby rubygem-rdoc rubygem-test-unit tcl86
+
           ccache --set-config=cache_dir="$GITHUB_WORKSPACE/.ccache"
-          ccache --set-config=max_size='500M'
+
+          ccache --set-config=max_size=''500M''
+
           ccache --set-config=compression=true
-        run: |
-          set -e
-          export CC='ccache cc'
-          export CXX='ccache c++'
+
+          '
+        run: 'set -e
+
+          export CC=''ccache cc''
+
+          export CXX=''ccache c++''
+
           export JAVA_HOME=/usr/local/openjdk17
+
           export TCLSH=tclsh8.6
+
           mv xapian-* "$HOME"
+
           cd
+
           cd xapian-core
+
           tar --strip-components=1 -xf xapian-core-*.tar.xz
+
           ./configure --enable-werror
+
           export XAPIAN_CONFIG=$PWD/xapian-config
+
           cd ..
+
           cd xapian-omega
+
           tar --strip-components=1 -xf xapian-omega-*.tar.xz
+
           ./configure --enable-werror
+
           cd ..
+
           cd xapian-bindings
+
           tar --strip-components=1 -xf xapian-bindings-*.tar.xz
-          ./configure --enable-werror --with-java --with-lua --with-perl --with-php --with-python3 --with-ruby --with-tcl
+
+          ./configure --enable-werror --with-java --with-lua --with-perl --with-php --with-python3 --with-ruby
+          --with-tcl
+
           cd ..
+
           cd xapian-letor
+
           tar --strip-components=1 -xf xapian-letor-*.tar.xz
+
           ./configure --enable-werror
+
           cd ..
+
           # Everything gets run in one script so use V=0 to reduce the size of
+
           # the log, but re-run without V=0 on failure to show the compiler
+
           # command line.
+
           make -j2 -C xapian-core V=0 || make -C xapian-core
+
           make -j2 -C xapian-omega V=0 || make -C xapian-omega
+
           make -j2 -C xapian-bindings V=0 || make -C xapian-bindings
+
           make -j2 -C xapian-letor V=0 || make -C xapian-letor
+
           export AUTOMATED_TESTING=1
+
           export VERBOSE=1
+
           make -j2 -C xapian-core check V=0
+
           make -j2 -C xapian-omega check V=0
+
           make -j2 -C xapian-bindings check V=0
+
           make -j2 -C xapian-letor check V=0
+
+          '
     - name: Save log files
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
         name: logs-${{ github.job }}-${{ github.sha }}
         overwrite: true
-        path: |
-          **/*.log
+        path: '**/*.log
 
+          '
   netbsd:
-    runs-on: 'ubuntu-26.04'
+    runs-on: ubuntu-26.04
     needs: makedist
     steps:
     - name: Install CCache
@@ -2330,69 +2955,109 @@ jobs:
       with:
         name: artifact
     - name: Unpack distribution
-      run: |
-        # Do actual unpacking in the VM, mostly to help reduce the size of the
+      run: '# Do actual unpacking in the VM, mostly to help reduce the size of the
+
         # rsync output in the logs.
+
+        '
     - uses: vmactions/netbsd-vm@v1
-      # Limit wasted resources if the VM action gets into an infinite loop.
       timeout-minutes: 60
       with:
-        # Default is ksh, which should be OK.
-        # usesh: true
-        prepare: |
-          set -e
+        prepare: 'set -e
+
           /usr/sbin/pkg_add -u ccache perl pcre2
+
           ccache --set-config=cache_dir="$GITHUB_WORKSPACE/.ccache"
-          ccache --set-config=max_size='500M'
+
+          ccache --set-config=max_size=''500M''
+
           ccache --set-config=compression=true
-        run: |
-          set -e
+
+          '
+        run: 'set -e
+
           ulimit
-          export CC='ccache cc'
-          export CXX='ccache c++'
+
+          export CC=''ccache cc''
+
+          export CXX=''ccache c++''
+
           mv xapian-* "$HOME"
+
           cd
+
           cd xapian-core
+
           tar --strip-components=1 -xf xapian-core-*.tar.xz
+
           ./configure --enable-werror
+
           export XAPIAN_CONFIG=$PWD/xapian-config
+
           cd ..
+
           cd xapian-omega
+
           tar --strip-components=1 -xf xapian-omega-*.tar.xz
+
           ./configure --enable-werror
+
           cd ..
+
           # cd xapian-bindings
+
           # tar --strip-components=1 -xf xapian-bindings-*.tar.xz
+
           # ./configure --enable-werror
+
           # cd ..
+
           cd xapian-letor
+
           tar --strip-components=1 -xf xapian-letor-*.tar.xz
+
           ./configure --enable-werror
+
           cd ..
+
           # Everything gets run in one script so use V=0 to reduce the size of
+
           # the log, but re-run without V=0 on failure to show the compiler
+
           # command line.
+
           make -j2 -C xapian-core V=0 || make -C xapian-core
+
           make -j2 -C xapian-omega V=0 || make -C xapian-omega
+
           make -j2 -C xapian-letor V=0 || make -C xapian-letor
+
           export AUTOMATED_TESTING=1
+
           export VERBOSE=1
+
           make -j2 -C xapian-core check V=0
+
           make -j2 -C xapian-omega check V=0
+
           make -j2 -C xapian-letor check V=0
+
           # Avoid bloating output with a huge file tree visualisation.
+
           rm -rf xapian-*
+
+          '
     - name: Save log files
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
         name: logs-${{ github.job }}-${{ github.sha }}
         overwrite: true
-        path: |
-          **/*.log
+        path: '**/*.log
 
+          '
   openbsd:
-    runs-on: 'ubuntu-26.04'
+    runs-on: ubuntu-26.04
     needs: makedist
     steps:
     - name: Install CCache
@@ -2404,73 +3069,117 @@ jobs:
       with:
         name: artifact
     - name: Unpack distribution
-      run: |
-        # Do actual unpacking in the VM, mostly to help reduce the size of the
+      run: '# Do actual unpacking in the VM, mostly to help reduce the size of the
+
         # rsync output in the logs.
+
+        '
     - uses: vmactions/openbsd-vm@v1
-      # Limit wasted resources if the VM action gets into an infinite loop.
       timeout-minutes: 60
       with:
-        # Default is ksh, which should be OK.
-        # usesh: true
-        prepare: |
-          set -e
+        prepare: 'set -e
+
           pkg_add ccache gtar-- libmagic
+
           ccache --set-config=cache_dir="$GITHUB_WORKSPACE/.ccache"
-          ccache --set-config=max_size='500M'
+
+          ccache --set-config=max_size=''500M''
+
           ccache --set-config=compression=true
-        run: |
-          set -e
-          export CC='ccache cc'
-          export CXX='ccache c++'
+
+          '
+        run: 'set -e
+
+          export CC=''ccache cc''
+
+          export CXX=''ccache c++''
+
           mv xapian-* "$HOME"
+
           cd
+
           cd xapian-core
+
           gtar --strip-components=1 -xf xapian-core-*.tar.xz
+
           ./configure --enable-werror
+
           export XAPIAN_CONFIG=$PWD/xapian-config
+
           $XAPIAN_CONFIG --ltlibs || true
+
           $XAPIAN_CONFIG --libs || true
+
           $XAPIAN_CONFIG --cxxflags || true
+
           cd ..
+
           cd xapian-omega
+
           gtar --strip-components=1 -xf xapian-omega-*.tar.xz
+
           ./configure --enable-werror
+
           cd ..
+
           # cd xapian-bindings
+
           # gtar --strip-components=1 -xf xapian-bindings-*.tar.xz
+
           # ./configure --enable-werror
+
           # cd ..
+
           cd xapian-letor
+
           gtar --strip-components=1 -xf xapian-letor-*.tar.xz
+
           ./configure --enable-werror
+
           cd ..
+
           # Everything gets run in one script so use V=0 to reduce the size of
+
           # the log, but re-run without V=0 on failure to show the compiler
+
           # command line.
+
           make -j2 -C xapian-core V=0 || make -C xapian-core
+
           make -j2 -C xapian-omega V=0 || make -C xapian-omega
+
           # make -j2 -C xapian-bindings V=0 || make -C xapian-bindings
+
           make -j2 -C xapian-letor V=0 || make -C xapian-letor
+
           export AUTOMATED_TESTING=1
+
           export VERBOSE=1
+
           make -j2 -C xapian-core check V=0
+
           make -j2 -C xapian-omega check V=0
+
           # make -j2 -C xapian-bindings check V=0
+
           make -j2 -C xapian-letor check V=0
+
           # Avoid bloating output with a huge file tree visualisation.
+
           rm -rf xapian-*
+
+          '
     - name: Save log files
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
         name: logs-${{ github.job }}-${{ github.sha }}
         overwrite: true
-        path: |
-          **/*.log
+        path: '**/*.log
 
+          '
   solaris:
-    runs-on: 'ubuntu-26.04'
+    runs-on: ubuntu-26.04
     needs: makedist
     steps:
     - name: Install CCache
@@ -2482,89 +3191,121 @@ jobs:
       with:
         name: artifact
     - name: Unpack distribution
-      run: |
-        # Do actual unpacking in the VM, mostly to help reduce the size of the
+      run: '# Do actual unpacking in the VM, mostly to help reduce the size of the
+
         # rsync output in the logs.
+
+        '
     - uses: vmactions/solaris-vm@v1
-      # Limit wasted resources if the VM action gets into an infinite loop.
       timeout-minutes: 60
       with:
-        release: "11.4-gcc"
-        prepare: |
-          set -e
+        release: 11.4-gcc
+        prepare: 'set -e
+
           pkgutil -y -i ccache gmake gtar perl # libmagic_dev libpcre2_dev
+
           ccache --set-config=cache_dir="$GITHUB_WORKSPACE/.ccache"
-          ccache --set-config=max_size='500M'
+
+          ccache --set-config=max_size=''500M''
+
           ccache --set-config=compression=true
-        run: |
-          set -e
+
+          '
+        run: 'set -e
+
           ulimit
-          export CC='ccache gcc'
-          export CXX='ccache g++'
+
+          export CC=''ccache gcc''
+
+          export CXX=''ccache g++''
+
           mv xapian-* "$HOME"
+
           cd
+
           cd xapian-core
+
           gtar --strip-components=1 -xf xapian-core-*.tar.xz
+
           ./configure --enable-werror
+
           export XAPIAN_CONFIG=$PWD/xapian-config
+
           cd ..
+
           # magic.h not found!?!
+
           #cd xapian-omega
+
           #gtar --strip-components=1 -xf xapian-omega-*.tar.xz
+
           #./configure --enable-werror
+
           #cd ..
+
           # cd xapian-bindings
+
           # gtar --strip-components=1 -xf xapian-bindings-*.tar.xz
+
           # ./configure --enable-werror
+
           # cd ..
+
           cd xapian-letor
+
           gtar --strip-components=1 -xf xapian-letor-*.tar.xz
+
           ./configure --enable-werror
+
           cd ..
+
           # Everything gets run in one script so use V=0 to reduce the size of
+
           # the log, but re-run without V=0 on failure to show the compiler
+
           # command line.
+
           gmake -j2 -C xapian-core V=0 || gmake -C xapian-core
+
           # gmake -j2 -C xapian-omega V=0 || gmake -C xapian-omega
+
           # gmake -j2 -C xapian-bindings V=0 || gmake -C xapian-bindings
+
           gmake -j2 -C xapian-letor V=0 || gmake -C xapian-letor
+
           export AUTOMATED_TESTING=1
+
           export VERBOSE=1
+
           gmake -j2 -C xapian-core check V=0
+
           # gmake -j2 -C xapian-omega check V=0
+
           # gmake -j2 -C xapian-bindings check V=0
+
           gmake -j2 -C xapian-letor check V=0
+
+          '
     - name: Save log files
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
         name: logs-${{ github.job }}-${{ github.sha }}
         overwrite: true
-        path: |
-          **/*.log
+        path: '**/*.log
 
+          '
   checkpatch:
-    name: 'Automated run of xapian-check-patch'
-    runs-on: 'ubuntu-slim'
+    name: Automated run of xapian-check-patch
+    runs-on: ubuntu-slim
     steps:
     - name: Check out repository code
       uses: actions/checkout@v6
       with:
         fetch-depth: 0
         show-progress: false
-    - name: "Automated run of xapian-check-patch"
-      # Run the style checking script, checking changes between the common
-      # ancestor of the target branch of the PR (or main if this isn't a PR)
-      # and the revision being checked.
-      run: |
-        case ${GITHUB_BASE_REF:+PR}:`git remote get-url origin` in
-          PR:*)
-            BASE=origin/$GITHUB_BASE_REF ;;
-          :https://github.com/xapian/xapian)
-            BASE=origin/main ;;
-          *)
-            git remote add xapian https://github.com/xapian/xapian.git
-            git fetch --no-tags xapian main
-            BASE=xapian/main ;;
-        esac
-        git diff "${BASE}.." --|xapian-maintainer-tools/xapian-check-patch
+    - name: Automated run of xapian-check-patch
+      run: "case ${GITHUB_BASE_REF:+PR}:`git remote get-url origin` in\n  PR:*)\n    BASE=origin/$GITHUB_BASE_REF\
+        \ ;;\n  :https://github.com/xapian/xapian)\n    BASE=origin/main ;;\n  *)\n    git remote add\
+        \ xapian https://github.com/xapian/xapian.git\n    git fetch --no-tags xapian main\n    BASE=xapian/main\
+        \ ;;\nesac\ngit diff \"${BASE}..\" --|xapian-maintainer-tools/xapian-check-patch\n"
